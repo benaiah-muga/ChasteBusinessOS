@@ -15,7 +15,7 @@ describe("Go inventory stock report client", () => {
     await expect(fetchInventoryEnabled()).rejects.toThrow("unexpected format");
   });
 
-  it("loads the complete inventory report from the Go reader", async () => {
+  it("loads the complete inventory report, including consumed order reservations, from the Go reader", async () => {
     const report = {
       items: [{
         id: "10000000-0000-4000-8000-000000000001",
@@ -28,7 +28,23 @@ describe("Go inventory stock report client", () => {
       reorderAlerts: [],
       locations: [{ id: "20000000-0000-4000-8000-000000000002", orgId: "30000000-0000-4000-8000-000000000003", code: "MAIN", name: "Main warehouse", createdAt: "2026-10-14T10:00:00.000Z" }],
       lots: [{ id: "40000000-0000-4000-8000-000000000004", sku: "BEANS-1KG", lotCode: "BATCH-1", balanceThousandths: 3000, expiresAt: null }],
-      cycleCounts: [], transfers: [], reservations: [],
+      cycleCounts: [],
+      transfers: [],
+      reservations: [{
+        id: "50000000-0000-4000-8000-000000000005",
+        orgId: "30000000-0000-4000-8000-000000000003",
+        itemId: "10000000-0000-4000-8000-000000000001",
+        sku: "BEANS-1KG",
+        quantityThousandths: 500,
+        reason: "sales order #1",
+        refType: "sales_order",
+        refId: "60000000-0000-4000-8000-000000000006",
+        status: "consumed",
+        createdByActorType: "human",
+        createdByActorId: "70000000-0000-4000-8000-000000000007",
+        releasedAt: null,
+        createdAt: "2026-10-14T10:00:00.000Z",
+      }],
     };
     const fetchMock = vi.fn().mockResolvedValue(Response.json(report));
     vi.stubGlobal("fetch", fetchMock);

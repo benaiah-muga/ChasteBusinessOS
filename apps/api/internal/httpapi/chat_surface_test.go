@@ -187,6 +187,67 @@ func TestShowSurfaceEmitsOnlyAValidatedSurface(t *testing.T) {
 	}
 }
 
+func chatSurfaceArgumentsWithComponentCount(t *testing.T, count int) string {
+	t.Helper()
+	if count < 25 {
+		t.Fatalf("component count %d is below the multi-section test range", count)
+	}
+	const groupCount = 12
+	leafCount := count - 1 - groupCount
+	if leafCount > groupCount*12 {
+		t.Fatalf("component count %d needs more than 12 leaves per group", count)
+	}
+	components := make([]map[string]any, 0, count)
+	groups := make([]string, 0, groupCount)
+	rootChildren := make([]string, 0, groupCount)
+	for index := 0; index < groupCount; index++ {
+		groupID := fmt.Sprintf("group%d", index+1)
+		groups = append(groups, groupID)
+		rootChildren = append(rootChildren, groupID)
+	}
+	components = append(components, map[string]any{"id": "root", "component": "Column", "children": rootChildren})
+	groupChildren := make([][]string, groupCount)
+	for index := 0; index < leafCount; index++ {
+		group := index % groupCount
+		leafID := fmt.Sprintf("text%d", index+1)
+		groupChildren[group] = append(groupChildren[group], leafID)
+		components = append(components, map[string]any{
+			"id": leafID, "component": "Text", "text": "Briefing line", "variant": "body",
+		})
+	}
+	for index, groupID := range groups {
+		components = append(components, map[string]any{
+			"id": groupID, "component": "Column", "children": groupChildren[index],
+		})
+	}
+	encoded, err := json.Marshal(map[string]any{
+		"title":      "Multi-section briefing",
+		"components": components,
+	})
+	if err != nil {
+		t.Fatalf("encode compact briefing: %v", err)
+	}
+	return string(encoded)
+}
+
+func TestChatSurfaceAcceptsCompactMultiSectionBriefing(t *testing.T) {
+	surface, errMessage := chatSurfaceFromCall(chatToolCall{ID: "call-multi", Arguments: json.RawMessage(chatSurfaceArgumentsWithComponentCount(t, 35))})
+	if errMessage != "" {
+		t.Fatalf("35-component briefing refused: %s", errMessage)
+	}
+	update := surface.Messages[1]["updateComponents"].(map[string]any)
+	if components, ok := update["components"].([]map[string]any); !ok || len(components) != 35 {
+		t.Fatalf("encoded components=%#v, want 35", update["components"])
+	}
+}
+
+func TestChatSurfaceRefusesOversizedBriefing(t *testing.T) {
+	_, errMessage := chatSurfaceFromCall(chatToolCall{ID: "call-too-many", Arguments: json.RawMessage(chatSurfaceArgumentsWithComponentCount(t, 49))})
+	if !strings.Contains(errMessage, "supports at most 48 components") {
+		t.Fatalf("oversized briefing error=%q", errMessage)
+	}
+}
+
 func TestHandleChatLoopEventStreamsAndPersistsSurface(t *testing.T) {
 	store := newFakeChatSessionStore()
 	handler := &chatSessionHandler{store: store}

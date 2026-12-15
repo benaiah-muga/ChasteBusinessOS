@@ -93,7 +93,7 @@ func accountingSignals(ctx context.Context, tx pgx.Tx, orgID string, now time.Ti
 			Severity: severity,
 			Module:   "accounting",
 			Subject:  fmt.Sprintf("Invoice #%d is %d days past due", invoice.number, days),
-			Detail:   fmt.Sprintf("%s minor-major units outstanding of %s - due %d days ago.", formatMinor(balance), formatMinor(invoice.totalMinor), days),
+			Detail:   fmt.Sprintf("%s outstanding of %s - due %d days ago.", formatMinor(balance), formatMinor(invoice.totalMinor), days),
 			Evidence: evidence("invoice", invoice.id),
 			SuggestedAction: suggestedAction("accounting.recordPayment", recordPaymentDraft{
 				InvoiceID: invoice.id,

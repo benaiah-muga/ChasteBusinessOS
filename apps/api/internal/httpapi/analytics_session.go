@@ -34,7 +34,7 @@ type analyticsDatasetParam struct {
 var analyticsDatasets = []analyticsDataset{
 	{ID: "analytics.pipelineByStage", Label: "Pipeline by stage", Description: "Deal counts and values per stage with weighted forecast", Permission: "crm.read"},
 	{ID: "analytics.revenueByMonth", Label: "Revenue by month", Description: "Invoiced totals per month over a lookback window", Permission: "accounting.read", Params: []analyticsDatasetParam{{Key: "monthsBack", Type: "number", Default: 12}}},
-	{ID: "analytics.invoiceAging", Label: "Invoice aging", Description: "Open invoice balances bucketed by days outstanding", Permission: "accounting.read"},
+	{ID: "analytics.invoiceAging", Label: "Invoice aging", Description: "Open invoice balances bucketed by due date as current, 31-60, 61-90, and 90-plus days", Permission: "accounting.read"},
 	{ID: "analytics.salesByCustomer", Label: "Top customers", Description: "Customers ranked by invoiced value", Permission: "accounting.read", Params: []analyticsDatasetParam{{Key: "limit", Type: "number", Default: 10}}},
 	{ID: "analytics.stockLevels", Label: "Stock levels & valuation", Description: "On-hand quantities with unit cost and value per item", Permission: "inventory.read"},
 }

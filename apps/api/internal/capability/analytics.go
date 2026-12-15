@@ -1096,49 +1096,40 @@ func analyticsRevenueByMonth(ctx context.Context, tx pgx.Tx, orgID string, input
 }
 
 func analyticsInvoiceAging(ctx context.Context, tx pgx.Tx, orgID string) (AnalyticsDatasetOutput, error) {
-	rows, err := tx.Query(ctx, `
-		SELECT CASE
-		         WHEN age < 30 THEN 'current'
-		         WHEN age < 60 THEN '1-30_days_overdue'
-		         WHEN age < 90 THEN '30-60_days_overdue'
-		         ELSE '90+_days_overdue'
-		       END AS bucket,
-		       count(*)::int AS count,
-		       COALESCE(SUM(balance_minor), 0)::int AS balance_minor
-		FROM (
-		  SELECT EXTRACT(DAY FROM now() - COALESCE(issued_at, created_at))::int AS age,
-		         total_minor - credited_minor - paid_minor AS balance_minor
-		  FROM invoices
-		  WHERE org_id=$1::uuid AND status IN ('sent','paid') AND voided_at IS NULL
-		    AND total_minor > credited_minor + paid_minor
-		) open
-		GROUP BY 1 ORDER BY 1`, orgID)
+	aging, err := arAging(ctx, tx, orgID, ArAgingInput{}, time.Now().UTC())
 	if err != nil {
 		return AnalyticsDatasetOutput{}, err
 	}
-	type bucketRow struct {
-		bucket       string
-		count        int64
-		balanceMinor int64
-	}
-	byBucket := map[string]bucketRow{}
-	for rows.Next() {
-		var row bucketRow
-		if err := rows.Scan(&row.bucket, &row.count, &row.balanceMinor); err != nil {
-			rows.Close()
-			return AnalyticsDatasetOutput{}, err
+	counts := map[string]int64{}
+	for _, invoice := range aging.Invoices {
+		switch {
+		case invoice.AgeDays <= 30:
+			counts["current"]++
+		case invoice.AgeDays <= 60:
+			counts["31-60_days_overdue"]++
+		case invoice.AgeDays <= 90:
+			counts["61-90_days_overdue"]++
+		default:
+			counts["90+_days_overdue"]++
 		}
-		byBucket[row.bucket] = row
 	}
-	rows.Close()
 	region, err := analyticsRegionOf(ctx, tx, orgID)
 	if err != nil {
 		return AnalyticsDatasetOutput{}, err
 	}
 	out := AnalyticsDatasetOutput{Region: region, Columns: []string{"bucket", "count", "balanceMinor"}, Rows: []map[string]any{}}
-	for _, bucket := range []string{"current", "1-30_days_overdue", "30-60_days_overdue", "90+_days_overdue"} {
-		row := byBucket[bucket]
-		out.Rows = append(out.Rows, map[string]any{"bucket": bucket, "count": float64(row.count), "balanceMinor": float64(row.balanceMinor)})
+	for _, bucket := range []struct {
+		name    string
+		balance int64
+	}{
+		{name: "current", balance: aging.Buckets.Current},
+		{name: "31-60_days_overdue", balance: aging.Buckets.D30},
+		{name: "61-90_days_overdue", balance: aging.Buckets.D60},
+		{name: "90+_days_overdue", balance: aging.Buckets.D90Plus},
+	} {
+		out.Rows = append(out.Rows, map[string]any{
+			"bucket": bucket.name, "count": float64(counts[bucket.name]), "balanceMinor": float64(bucket.balance),
+		})
 	}
 	return out, nil
 }

@@ -205,6 +205,8 @@ func TestInventoryProducerSignals(t *testing.T) {
 	anomalyItem := fx.insertItem("SIG-ANOM", "Anomaly Widget", 0, fx.daysAgo(5))
 	fx.insertMovement(anomalyItem, 100, "purchase", fx.daysAgo(5))
 	anomalyMovement := fx.insertMovement(anomalyItem, 600, "adjustment", fx.daysAgo(2))
+	openingItem := fx.insertItem("SIG-OPENING", "Opening Spool", 0, fx.daysAgo(3))
+	fx.insertMovement(openingItem, 20_000, "adjustment", fx.daysAgo(3))
 	okItem := fx.insertItem("SIG-OK", "Healthy Gasket", 1_000, fx.daysAgo(5))
 	fx.insertMovement(okItem, 5_000, "purchase", fx.daysAgo(5))
 	equalItem := fx.insertItem("SIG-EQ", "Boundary Bracket", 2_000, fx.daysAgo(5))
@@ -416,7 +418,7 @@ func TestAccountingProducerSignals(t *testing.T) {
 	if orange.Severity != "orange" || orange.Subject != "Invoice #101 is 45 days past due" {
 		t.Errorf("orange overdue = %s / %q", orange.Severity, orange.Subject)
 	}
-	if orange.Detail != "70.00 minor-major units outstanding of 100.00 - due 45 days ago." {
+	if orange.Detail != "70.00 outstanding of 100.00 - due 45 days ago." {
 		t.Errorf("orange overdue detail = %q", orange.Detail)
 	}
 	fx.requireRef(t, orange, "invoice", overdueOrange)

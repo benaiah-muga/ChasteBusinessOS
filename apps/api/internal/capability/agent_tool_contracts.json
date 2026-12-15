@@ -1389,12 +1389,14 @@
                 "quantity": {
                   "type": "integer",
                   "exclusiveMinimum": 0,
-                  "maximum": 9007199254740991
+                  "maximum": 9007199254740991,
+                  "description": "Quantity in thousandths; 1000 is one unit."
                 },
                 "unitPriceMinor": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991
+                  "maximum": 9007199254740991,
+                  "description": "Unit price in integer minor currency units."
                 },
                 "taxMinor": {
                   "type": "integer",

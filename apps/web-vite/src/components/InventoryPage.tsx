@@ -3,6 +3,7 @@ import { currencyMinorUnits } from "@chaste/erp-core";
 import { fetchInventoryEnabled, fetchInventoryReport, InventoryApiError, type InventoryCycleCount, type InventoryItem, type InventoryLocation, type InventoryLot, type InventoryReservation, type InventoryTransfer } from "../api/inventory";
 import { InventoryCycleCountPanel } from "./InventoryCycleCountPanel";
 import { InventoryItemActions } from "./InventoryItemActions";
+import { formatInventoryQuantity } from "./inventoryUnits";
 import { InventoryLocationsReservationsPanel } from "./InventoryLocationsReservationsPanel";
 import { InventoryStockHistoryPanel } from "./InventoryStockHistoryPanel";
 import { InventoryTransfersPanel } from "./InventoryTransfersPanel";
@@ -46,13 +47,6 @@ function formatMoney(minor: number, currency: string): string {
     minimumFractionDigits: minorUnits,
     maximumFractionDigits: minorUnits,
   }).format(minor / (10 ** minorUnits));
-}
-
-function formatQuantity(thousandths: number, unit: string): string {
-  const quantity = thousandths / 1000;
-  const value = quantity.toLocaleString("en", { maximumFractionDigits: 3 });
-  const label = new Intl.PluralRules("en").select(quantity) === "one" || unit.endsWith("s") ? unit : `${unit}s`;
-  return `${value} ${label}`;
 }
 
 function formatLotExpiry(expiresAt: string | null): string {
@@ -223,9 +217,9 @@ export function InventoryPage({
                     <tr key={item.sku}>
                       <th scope="row">{item.sku}</th>
                       <td>{item.name}<span className="inventory-kind">{item.kind}</span></td>
-                      <td>{formatQuantity(item.onHandThousandths, item.unitLabel)}</td>
-                      <td>{formatQuantity(item.reservedThousandths, item.unitLabel)}</td>
-                      <td>{formatQuantity(item.availableThousandths, item.unitLabel)}</td>
+                      <td>{formatInventoryQuantity(item.onHandThousandths, item.unitLabel)}</td>
+                      <td>{formatInventoryQuantity(item.reservedThousandths, item.unitLabel)}</td>
+                      <td>{formatInventoryQuantity(item.availableThousandths, item.unitLabel)}</td>
                       <td><span className={`inventory-status${item.reorderNeeded ? " inventory-status-low" : ""}`}>{item.reorderNeeded ? "Reorder" : "Stocked"}</span></td>
                       <td className="inventory-value">{formatMoney(item.totalValueMinor, currency)}</td>
                     </tr>
@@ -272,7 +266,7 @@ export function InventoryPage({
                         <th scope="row">{lot.sku || "SKU unavailable"}</th>
                         <td>{lot.lotCode}</td>
                         <td>{formatLotExpiry(lot.expiresAt)}</td>
-                        {showLotBalance && <td>{lot.balanceThousandths === undefined ? "Not provided" : formatQuantity(lot.balanceThousandths, unitLabelBySku.get(lot.sku) ?? "units")}</td>}
+                        {showLotBalance && <td>{lot.balanceThousandths === undefined ? "Not provided" : formatInventoryQuantity(lot.balanceThousandths, unitLabelBySku.get(lot.sku) ?? "units")}</td>}
                       </tr>
                     ))}</tbody>
                 </table>

@@ -210,6 +210,7 @@ func (d *ApprovalDecider) Decide(ctx context.Context, claims authbridge.Capabili
 			if err := appendApprovalDecisionEventTx(ctx, tx, claims, row, "approval.rejected", rejectionPayload{ApprovalID: row.ID, Comment: input.Comment}, now); err != nil {
 				return approvalTransition{}, err
 			}
+			markApprovalNotificationReadTx(ctx, tx, claims, row.ID, now)
 			return approvalTransition{
 				row:    row,
 				result: ApprovalDecisionResult{OK: true, Status: "rejected", HTTPStatus: 200},
@@ -760,7 +761,30 @@ func (d *ApprovalDecider) finishTx(ctx context.Context, tx pgx.Tx, claims authbr
 	if tag.RowsAffected() != 1 {
 		return errors.New("approval execution claim was lost before finalization")
 	}
+	markApprovalNotificationReadTx(ctx, tx, claims, approvalID, decidedAt)
 	return nil
+}
+
+// markApprovalNotificationReadTx is best effort: the notification is a read
+// receipt over the approval, not part of the governed decision. Matching uses
+// the approval id stored in the notification body, so one decision cannot mark
+// a different request as read.
+func markApprovalNotificationReadTx(ctx context.Context, tx pgx.Tx, claims authbridge.CapabilityClaims, approvalID string, at time.Time) {
+	if _, err := tx.Exec(ctx, `SAVEPOINT approval_notification_read`); err != nil {
+		return
+	}
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO notification_reads (org_id, notification_id, user_id, read_at)
+		SELECT n.org_id, n.id, $2::uuid, $4
+		FROM notifications n
+		WHERE n.org_id = $1::uuid
+		  AND n.kind = 'approval.requested'
+		  AND n.body = $3
+		ON CONFLICT (notification_id, user_id) DO NOTHING`,
+		claims.OrganizationID, claims.Subject, approvalID, at); err != nil {
+		_, _ = tx.Exec(ctx, `ROLLBACK TO SAVEPOINT approval_notification_read`)
+	}
+	_, _ = tx.Exec(ctx, `RELEASE SAVEPOINT approval_notification_read`)
 }
 
 func (d *ApprovalDecider) restorePending(ctx context.Context, claims authbridge.CapabilityClaims, approvalID string) error {

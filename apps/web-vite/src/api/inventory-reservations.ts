@@ -9,7 +9,7 @@ const ReservationSchema = z.object({
   reason: z.string(),
   refType: z.string().nullable(),
   refId: z.string().nullable(),
-  status: z.enum(["open", "released"]),
+  status: z.enum(["open", "released", "consumed"]),
   createdByActorType: z.string().nullable(),
   createdByActorId: z.string().nullable(),
   releasedAt: z.string().datetime({ offset: true }).nullable(),

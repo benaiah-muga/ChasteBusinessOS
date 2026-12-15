@@ -13,6 +13,7 @@ The full v1 changelog is preserved at the bottom of this file.
 
 ### Added
 
+- `pnpm seed:company` seeds a complete Northstar Supply industrial distributor workspace through the governed capability path, covering customers, suppliers, products, stock, manufacturing, CRM, sales orders, invoices, payments, purchasing, projects, people, marketing, documents, support, POS, routines, and operations. It refuses to start in a workspace that already contains business records.
 - Workmate can now compose compact A2UI v1.0 briefing surfaces in the conversation through a built-in `show_surface` tool. The Go API validates a closed catalog of layout, text, card, and button components, then emits standard A2UI messages. The browser validates and processes them with `@a2ui/web_core` and draws them with native Chaste components. Buttons send follow-up messages to Workmate and never execute capabilities. Surfaces stream, persist in the session trajectory, and reappear when a session is resumed.
 - Agent-authored surfaces are rendered through a restricted Chaste catalog: model text is plain or simple markdown, with no rendered HTML, clickable links, images, form fields, data bindings, or function calls. They cannot mint another authority path or represent an approval; the governed proposal card remains the only approval surface.
 - Workmate follows streaming output only while the reader is at the bottom, and offers a jump-to-latest control after scrolling up. Sending a message, answering a clarification, or pressing a briefing button returns the conversation to the latest point. This replaces unconditional scroll-to-bottom behavior on the conversation page and dock.
@@ -27,6 +28,15 @@ The full v1 changelog is preserved at the bottom of this file.
 
 ### Fixed
 
+- Multi-section Workmate briefings now fit the validated A2UI limit: surfaces allow 48 components and the `show_surface` contract states the component and child limits. A real briefing with cash, stock, purchase orders, support, and next actions previously failed after repeated validation retries.
+- The Inventory page now accepts order-consumed reservations, so a fulfilled sale no longer invalidates the whole stock report and replaces the page with `Could not load stock levels`.
+- The invoice-aging analytics dataset now uses due dates and the same current, 31-60, 61-90, and 90-plus buckets as the accounting AR aging report. It previously measured issue age with an `EXTRACT(DAY)` bucket bug and could report every invoice as current while the aging report showed overdue balances.
+- Organization memory search now tokenizes natural-language questions, ignores common stop words, and ranks memories by how many meaningful terms they contain. Questions such as "credit collections policy" and "where is the ledger reconciled" now find the indexed policy instead of returning nothing.
+- Opening stock no longer raises a red "Unusual adjustment" signal for every newly stocked item. An adjustment that is the first recorded movement for an item is treated as the opening balance; later large adjustments still alert.
+- Workmate now receives the reviewed purchase-order tools when an ordering prompt is detected, and the capability catalog documents purchase-order line quantities in thousandths. This prevents a purchase order entered as 100 packs from being stored as 0.1 pack and creates the expected human approval for commitments above the autonomous threshold.
+- Inventory and cycle-count quantities no longer render labels such as "eachs": invariant units stay unchanged and regular nouns use a small English pluralization rule.
+- Overdue invoice signal details no longer say "minor-major units" and read as a plain outstanding amount.
+- Approving or rejecting an approval now marks that approval's in-app notification read for the deciding user. Workmate no longer reports a request as still pending because its old notification stayed unread after the card was decided.
 - Enter-to-submit handlers no longer send messages while an IME is composing text, including Safari's `keyCode` 229 confirmation path.
 - The Workmate and Messages composers no longer recalculate field heights in JavaScript on every keystroke; in browsers without `field-sizing: content` the field keeps a fixed height and scrolls its content.
 - The Proposals, Marketing, and Documents editor pages no longer inherit stale inline style copies that shadowed their refreshed stylesheets, and the last sub-11px labels in module and onboarding surfaces now meet the shared minimum type scale.

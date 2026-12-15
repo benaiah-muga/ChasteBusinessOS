@@ -4363,7 +4363,7 @@ func (e *Executor) requestApproval(ctx context.Context, tx pgx.Tx, claims authbr
 	if err := e.enqueueApprovalNotifications(ctx, tx, claims.OrganizationID, request); err != nil {
 		return "", err
 	}
-	if err := bestEffortApprovalFeed(ctx, tx, claims.OrganizationID, capabilityID, rationale); err != nil {
+	if err := bestEffortApprovalFeed(ctx, tx, claims.OrganizationID, approvalID, capabilityID, rationale); err != nil {
 		return "", err
 	}
 	if _, _, err := ledger.AppendTx(ctx, tx, ledger.AppendEvent{
@@ -4465,7 +4465,7 @@ func (e *Executor) insertOutbox(ctx context.Context, tx pgx.Tx, orgID, kind, key
 	return err
 }
 
-func bestEffortApprovalFeed(ctx context.Context, tx pgx.Tx, orgID, capabilityID, rationale string) error {
+func bestEffortApprovalFeed(ctx context.Context, tx pgx.Tx, orgID, approvalID, capabilityID, rationale string) error {
 	if _, err := tx.Exec(ctx, `SAVEPOINT approval_feed`); err != nil {
 		return err
 	}
@@ -4474,8 +4474,8 @@ func bestEffortApprovalFeed(ctx context.Context, tx pgx.Tx, orgID, capabilityID,
 		title = title[:200]
 	}
 	_, insertErr := tx.Exec(ctx, `
-		INSERT INTO notifications (org_id, user_id, kind, title, href)
-		VALUES ($1::uuid, NULL, 'approval.requested', $2, '/approvals')`, orgID, title)
+		INSERT INTO notifications (org_id, user_id, kind, title, body, href)
+		VALUES ($1::uuid, NULL, 'approval.requested', $2, $3, '/approvals')`, orgID, title, approvalID)
 	if insertErr != nil {
 		if _, err := tx.Exec(ctx, `ROLLBACK TO SAVEPOINT approval_feed`); err != nil {
 			return err

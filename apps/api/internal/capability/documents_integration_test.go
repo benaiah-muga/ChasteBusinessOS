@@ -1142,6 +1142,29 @@ func TestGoDocumentsTemplatesAndMemory(t *testing.T) {
 	if len(searchedOut.Results) != 1 || searchedOut.Results[0].Content != localMemory.content {
 		t.Fatalf("searchMemory results = %+v, want only the local memory", searchedOut.Results)
 	}
+	natural := documentsExecuteFor(t, fx, documentsSearchMemoryCapabilityID, `{"query":"where is the ledger reconciled","limit":5}`)
+	if !natural.OK {
+		t.Fatalf("searchMemory natural-language result=%+v", natural)
+	}
+	var naturalOut SearchOrgMemoryOutput
+	if err := json.Unmarshal(natural.Data, &naturalOut); err != nil {
+		t.Fatal(err)
+	}
+	if len(naturalOut.Results) != 1 || naturalOut.Results[0].Content != localMemory.content {
+		t.Fatalf("searchMemory natural-language results = %+v, want the ledger memory", naturalOut.Results)
+	}
+	weakerMemory := documentsSeedMemory(t, fx, fx.orgID, "sop", "The ledger is stored in the safe.")
+	ranked := documentsExecuteFor(t, fx, documentsSearchMemoryCapabilityID, `{"query":"where is the ledger reconciled","limit":5}`)
+	if !ranked.OK {
+		t.Fatalf("searchMemory ranked result=%+v", ranked)
+	}
+	var rankedOut SearchOrgMemoryOutput
+	if err := json.Unmarshal(ranked.Data, &rankedOut); err != nil {
+		t.Fatal(err)
+	}
+	if len(rankedOut.Results) != 2 || rankedOut.Results[0].Content != localMemory.content || rankedOut.Results[1].Content != weakerMemory.content {
+		t.Fatalf("searchMemory ranking = %+v, want the memory matching both terms first", rankedOut.Results)
+	}
 
 	rememberDeleted := documentsExecuteFor(t, fx, documentsDeleteOrgMemoryCapabilityID, `{"memoryId":"`+localMemory.id+`"}`)
 	if !rememberDeleted.OK {

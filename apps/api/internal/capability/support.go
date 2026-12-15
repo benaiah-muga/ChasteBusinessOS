@@ -1089,23 +1089,17 @@ func supportLookupOrderStatus(ctx context.Context, tx pgx.Tx, orgID string, inpu
 func supportSearchKnowledge(ctx context.Context, tx pgx.Tx, orgID string, input SupportSearchKnowledgeInput) (SupportSearchKnowledgeOutput, error) {
 	// The Go embed pipeline is not wired yet, so retrieval always runs the
 	// deterministic text path; the semantic branch stays a TS-side capability.
-	needle := "%" + strings.NewReplacer("%", "", "_", "").Replace(strings.TrimSpace(input.Query)) + "%"
-	rows, err := tx.Query(ctx, `
-		SELECT kind, source, content FROM memories
-		WHERE org_id=$1::uuid AND content ILIKE $2 LIMIT 5`, orgID, needle)
+	rows, err := searchMemories(ctx, tx, orgID, input.Query, 5)
 	if err != nil {
 		return SupportSearchKnowledgeOutput{}, err
 	}
-	defer rows.Close()
 	out := SupportSearchKnowledgeOutput{Mode: "text", Results: []SupportKnowledgeResult{}}
-	for rows.Next() {
-		var result SupportKnowledgeResult
-		if err := rows.Scan(&result.Kind, &result.Source, &result.Content); err != nil {
-			return SupportSearchKnowledgeOutput{}, err
-		}
-		out.Results = append(out.Results, result)
+	for _, row := range rows {
+		out.Results = append(out.Results, SupportKnowledgeResult{
+			Kind: row.Kind, Source: row.Source, Content: row.Content,
+		})
 	}
-	return out, rows.Err()
+	return out, nil
 }
 
 func supportEscalateConversation(ctx context.Context, tx pgx.Tx, claims authbridge.CapabilityClaims, input SupportEscalateConversationInput) (SupportStatusOutput, error) {

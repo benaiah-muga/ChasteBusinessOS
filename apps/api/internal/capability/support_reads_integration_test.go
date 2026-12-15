@@ -90,6 +90,27 @@ func TestGoSupportLibraryReadMatchesLegacyListsAndScopesOrganization(t *testing.
 	}
 }
 
+func TestGoSupportSearchKnowledgeFindsMultiWordPolicyMemory(t *testing.T) {
+	fx := newExecutorFixture(t)
+	grantWavePermission(t, fx, "support.read")
+	localMemory := documentsSeedMemory(t, fx, fx.orgID, "policy", "Credit and collections policy: hold new contractor orders at 60 days past due.")
+	documentsSeedMemory(t, fx, fx.otherOrgID, "policy", "Foreign collections policy: this memory must stay hidden.")
+	input := json.RawMessage(`{"query":"credit collections policy"}`)
+	result, err := fx.executor.Execute(fx.ctx,
+		waveModuleClaims(fx, supportSearchKnowledgeCapabilityID, "support.read", input, "human", "", "support-knowledge-search"),
+		supportSearchKnowledgeCapabilityID, input)
+	if err != nil || !result.OK {
+		t.Fatalf("support.searchKnowledge result=%+v err=%v", result, err)
+	}
+	var output SupportSearchKnowledgeOutput
+	if err := json.Unmarshal(result.Data, &output); err != nil {
+		t.Fatal(err)
+	}
+	if len(output.Results) != 1 || output.Results[0].Content != localMemory.content {
+		t.Fatalf("support.searchKnowledge results=%+v, want only the local policy memory", output.Results)
+	}
+}
+
 func TestGoSupportReadConversationMatchesLegacyDetail(t *testing.T) {
 	fx := newExecutorFixture(t)
 	grantWavePermission(t, fx, "support.read")

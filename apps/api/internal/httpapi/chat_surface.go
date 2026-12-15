@@ -16,7 +16,7 @@ const (
 	chatSurfaceCatalogID      = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 	chatSurfaceVersion        = "1.0"
 	chatSurfaceMaxBytes       = 48 << 10
-	chatSurfaceMaxComponents  = 24
+	chatSurfaceMaxComponents  = 48
 	chatSurfaceMaxChildren    = 12
 	chatSurfaceMaxDepth       = 12
 	chatSurfaceMaxTitleUnits  = 140
@@ -103,6 +103,7 @@ func chatShowSurfaceToolSpec() chatToolSpec {
 			"Divider {id, component, axis:'horizontal'|'vertical'}. " +
 			"All properties must be literal. No images, URLs, inputs, data bindings, or function calls. " +
 			"Root must exist and every component must be reachable from root. Buttons only send a follow-up message to you; they do not approve or execute anything. " +
+			"Keep the tree compact: at most 48 components total and 12 direct children per container. " +
 			"Never put an approval decision in a surface; approvals belong to the governed proposal card.",
 		Parameters: json.RawMessage(`{"type":"object","properties":{"title":{"type":"string","description":"Short plain-text heading for the briefing."},"components":{"type":"array","description":"A2UI v1.0 basic-catalog component objects in adjacency-list form. The root component id is root.","items":{"type":"object"}}},"required":["title","components"],"additionalProperties":false}`),
 	}

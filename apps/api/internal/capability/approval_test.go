@@ -70,6 +70,12 @@ func TestGoApprovalDecisionExecutesStoredPayloadAndAuditsHumanDecision(t *testin
 	if got := fx.count(`SELECT count(*) FROM ledger_events WHERE org_id = $1::uuid AND kind = 'approval.requested'`, fx.orgID); got != 1 {
 		t.Fatalf("agent approval and human re-execution emitted %d approval requests, want one", got)
 	}
+	if got := fx.count(`SELECT count(*) FROM notifications WHERE org_id = $1::uuid AND kind = 'approval.requested' AND body = $2`, fx.orgID, approvalID); got != 1 {
+		t.Fatalf("approval notification rows = %d, want one carrying its approval id", got)
+	}
+	if got := fx.count(`SELECT count(*) FROM notification_reads nr JOIN notifications n ON n.id = nr.notification_id WHERE n.org_id = $1::uuid AND n.body = $2 AND nr.user_id = $3::uuid`, fx.orgID, approvalID, fx.userID); got != 1 {
+		t.Fatalf("approval notification receipts = %d, want the deciding user's receipt", got)
+	}
 }
 
 func TestGoApprovalDecisionRollsBackWhenExecutionFinalizationFails(t *testing.T) {
@@ -172,6 +178,9 @@ func TestGoApprovalDecisionRejectRequiresCapabilityPermission(t *testing.T) {
 	}
 	if got := fx.count(`SELECT count(*) FROM customers WHERE org_id = $1::uuid`, fx.orgID); got != 0 {
 		t.Fatalf("rejection created %d customers, want none", got)
+	}
+	if got := fx.count(`SELECT count(*) FROM notification_reads nr JOIN notifications n ON n.id = nr.notification_id WHERE n.org_id = $1::uuid AND n.kind = 'approval.requested' AND n.body = $2 AND nr.user_id = $3::uuid`, fx.orgID, approvalID, fx.userID); got != 1 {
+		t.Fatalf("rejected approval notification receipts = %d, want one for the deciding user", got)
 	}
 }
 

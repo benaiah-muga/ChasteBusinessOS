@@ -97,26 +97,15 @@ func parseSearchRecordsInput(raw json.RawMessage) (DocumentsInput, error) {
 // tries first stays unreachable here; retrieval must never hard-fail, so the
 // same degradation the TypeScript fallback performs is the only behavior.
 func searchOrgMemory(ctx context.Context, tx pgx.Tx, orgID string, input DocumentsInput) (SearchOrgMemoryOutput, error) {
-	needle := "%" + strings.NewReplacer("%", "", "_", "").Replace(*input.Query) + "%"
-	rows, err := tx.Query(ctx, `
-		SELECT kind, source, metadata->>'title', content
-		FROM memories
-		WHERE org_id = $1::uuid AND content ILIKE $2
-		LIMIT $3`, orgID, needle, *input.Limit)
+	rows, err := searchMemories(ctx, tx, orgID, *input.Query, *input.Limit)
 	if err != nil {
 		return SearchOrgMemoryOutput{}, err
 	}
-	defer rows.Close()
 	out := SearchOrgMemoryOutput{Mode: "text", Results: make([]MemorySearchResult, 0)}
-	for rows.Next() {
-		var result MemorySearchResult
-		if err := rows.Scan(&result.Kind, &result.Source, &result.Title, &result.Content); err != nil {
-			return SearchOrgMemoryOutput{}, err
-		}
-		out.Results = append(out.Results, result)
-	}
-	if err := rows.Err(); err != nil {
-		return SearchOrgMemoryOutput{}, err
+	for _, row := range rows {
+		out.Results = append(out.Results, MemorySearchResult{
+			Kind: row.Kind, Source: row.Source, Title: row.Title, Content: row.Content,
+		})
 	}
 	return out, nil
 }

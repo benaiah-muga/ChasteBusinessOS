@@ -22671,10 +22671,12 @@
                   "type": "string"
                 },
                 "quantity": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "Quantity in thousandths; 1000 is one unit."
                 },
                 "unitPriceMinor": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "Unit price in integer minor currency units."
                 },
                 "expenseAccountCode": {
                   "type": "string",

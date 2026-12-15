@@ -171,3 +171,56 @@ func TestAnalyticsExtractors(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestAnalyticsInvoiceAgingUsesDueDatesAndMatchesArAging(t *testing.T) {
+	fx := newExecutorFixture(t)
+	customerID := seedReportsCustomer(t, fx, fx.orgID, "Aging fixture customer")
+	now := time.Now().UTC()
+	seedReportsInvoice(t, fx, fx.orgID, customerID, 1, "sent", "USD", 25_000, 0, 25_000, 0, 0,
+		ptrTime(now.Add(-20*24*time.Hour)), ptrTime(now.Add(10*24*time.Hour)), nil)
+	seedReportsInvoice(t, fx, fx.orgID, customerID, 2, "sent", "USD", 100_000, 0, 100_000, 0, 0,
+		ptrTime(now.Add(-70*24*time.Hour)), ptrTime(now.Add(-45*24*time.Hour)), nil)
+	seedReportsInvoice(t, fx, fx.orgID, customerID, 3, "sent", "USD", 50_000, 0, 50_000, 0, 0,
+		ptrTime(now.Add(-100*24*time.Hour)), ptrTime(now.Add(-75*24*time.Hour)), nil)
+	seedReportsInvoice(t, fx, fx.orgID, customerID, 4, "sent", "USD", 75_000, 0, 75_000, 0, 0,
+		ptrTime(now.Add(-140*24*time.Hour)), ptrTime(now.Add(-120*24*time.Hour)), nil)
+
+	if _, err := dbx.WithOrgTx(fx.ctx, fx.owner, fx.orgID, func(tx pgx.Tx) (struct{}, error) {
+		analytics, err := analyticsInvoiceAging(context.Background(), tx, fx.orgID)
+		if err != nil {
+			return struct{}{}, err
+		}
+		report, err := arAging(context.Background(), tx, fx.orgID, ArAgingInput{}, time.Now().UTC())
+		if err != nil {
+			return struct{}{}, err
+		}
+		want := map[string]struct {
+			count   float64
+			balance float64
+		}{
+			"current":            {count: 1, balance: 25_000},
+			"31-60_days_overdue": {count: 1, balance: 100_000},
+			"61-90_days_overdue": {count: 1, balance: 50_000},
+			"90+_days_overdue":   {count: 1, balance: 75_000},
+		}
+		if len(analytics.Rows) != len(want) {
+			t.Fatalf("aging rows=%+v, want %d buckets", analytics.Rows, len(want))
+		}
+		for _, row := range analytics.Rows {
+			bucket := toJSONString(row["bucket"])
+			expected, ok := want[bucket]
+			if !ok {
+				t.Fatalf("unexpected aging bucket %q in %+v", bucket, analytics.Rows)
+			}
+			if row["count"] != expected.count || row["balanceMinor"] != expected.balance {
+				t.Fatalf("aging bucket %q = %+v, want count=%v balance=%v", bucket, row, expected.count, expected.balance)
+			}
+		}
+		if report.Buckets != (ArAgingBucketTotals{Current: 25_000, D30: 100_000, D60: 50_000, D90Plus: 75_000, TotalOutstanding: 250_000}) {
+			t.Fatalf("arAging buckets=%+v, want the same aging split as analytics", report.Buckets)
+		}
+		return struct{}{}, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+}

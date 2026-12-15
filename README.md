@@ -79,6 +79,22 @@ workspace has none, so an existing embed token, auto-reply choice, or greeting
 is preserved. Use `--billing` to create one unpaid invoice for the refund
 conversation when Accounting is enabled.
 
+Seed a complete industrial distributor workspace:
+
+```sh
+pnpm seed:company -- --org <workspace-slug-or-uuid>
+```
+
+The seed requires a workspace with no existing business records and aborts
+before writing when it finds any. There is no rollback: if a run fails
+partway, use a fresh workspace rather than retrying against the partial data.
+Every business record is created through the governed capability path. It
+covers customers, suppliers, products, stock, manufacturing, CRM, orders,
+receivables, payables, projects, people, marketing, documents, support, POS,
+routines, and operations. Use it for end-to-end Workmate and module
+walkthroughs with realistic exceptions such as overdue invoices, low stock, a
+delayed purchase order, and a breached support SLA.
+
 ### Workmate briefings
 
 Workmate can turn a dense answer into an A2UI v1.0 briefing sheet: cards,

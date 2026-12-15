@@ -156,6 +156,12 @@ func selectChatToolSpecs(all []capability.AgentToolSpec, message string) []capab
 		add("accounting.cashFlow")
 		add("accounting.cashForecast")
 	}
+	if containsAny(lower, "purchase order", "reorder", "restock", "replenish", "order more", "buy stock", "procure") ||
+		(containsAny(lower, "supplier", "vendor") && containsAny(lower, "order", "buy", "procure")) {
+		add("purchasing.createPurchaseOrder")
+		add("purchasing.listVendors")
+		add("purchasing.getPurchaseOrder")
+	}
 	if containsAny(lower, "invoice", "receivable", "overdue", "owes", "unpaid") {
 		add("accounting.listInvoices")
 		add("accounting.arAging")

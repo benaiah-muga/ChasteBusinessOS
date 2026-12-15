@@ -157,10 +157,16 @@ func inventorySignals(ctx context.Context, tx pgx.Tx, orgID string, now time.Tim
 	}
 
 	adjustmentRows, err := tx.Query(ctx, `
-		SELECT id::text, item_id::text, quantity_delta
-		FROM stock_movements
-		WHERE org_id = $1::uuid AND reason = 'adjustment'
-		ORDER BY created_at DESC
+		SELECT m.id::text, m.item_id::text, m.quantity_delta,
+		       EXISTS (
+		           SELECT 1 FROM stock_movements earlier
+		           WHERE earlier.org_id = m.org_id
+		             AND earlier.item_id = m.item_id
+		             AND earlier.created_at < m.created_at
+		       )
+		FROM stock_movements m
+		WHERE m.org_id = $1::uuid AND m.reason = 'adjustment'
+		ORDER BY m.created_at DESC
 		LIMIT 50`, orgID)
 	if err != nil {
 		return nil, err
@@ -169,8 +175,14 @@ func inventorySignals(ctx context.Context, tx pgx.Tx, orgID string, now time.Tim
 	for adjustmentRows.Next() {
 		var movementID, itemID string
 		var delta int64
-		if err := adjustmentRows.Scan(&movementID, &itemID, &delta); err != nil {
+		var hasEarlierMovement bool
+		if err := adjustmentRows.Scan(&movementID, &itemID, &delta, &hasEarlierMovement); err != nil {
 			return nil, err
+		}
+		if !hasEarlierMovement {
+			// The first movement for an item is its opening balance. Flagging
+			// every new item as unusual trains people to ignore the signal.
+			continue
 		}
 		hand := onHand[itemID]
 		if hand > 0 && 2*absInt64(delta) > hand {

@@ -6,6 +6,7 @@ import {
   type InventoryCycleCountRetryScope,
 } from "../api/inventory-cycle-count";
 import type { InventoryCycleCount, InventoryItem, InventoryLocation } from "../api/inventory";
+import { formatInventoryQuantity as quantity } from "./inventoryUnits";
 
 function parseCountedThousandths(value: string): number | null {
   const match = /^(?:(\d+)(?:\.(\d{0,3}))?|\.(\d{1,3}))$/.exec(value.trim());
@@ -234,12 +235,4 @@ export function InventoryCycleCountPanel({ items, locations, counts, onChanged, 
 function formatDate(value: string): string {
   const timestamp = Date.parse(value);
   return Number.isNaN(timestamp) ? "Date unavailable" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(timestamp);
-}
-
-function quantity(thousandths: number, unit = "unit"): string {
-  const amount = thousandths / 1000;
-  const formatted = amount.toLocaleString(undefined, { maximumFractionDigits: 3 });
-  const plural = new Intl.PluralRules().select(amount) !== "one";
-  const label = plural && !unit.endsWith("s") ? `${unit}s` : unit;
-  return `${formatted} ${label}`;
 }

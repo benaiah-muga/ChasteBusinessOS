@@ -43,6 +43,21 @@ func TestSelectChatToolSpecsFollowsTheRequestedJob(t *testing.T) {
 	if stock["accounting.createInvoice"] {
 		t.Fatalf("stock request unexpectedly includes invoicing: %v", stock)
 	}
+	order := selectedIDs("Prepare a purchase order for 100 packs of respirator masks from our supplier, promised next week.")
+	if !order["purchasing.createPurchaseOrder"] || !order["purchasing.listVendors"] || !order["purchasing.getPurchaseOrder"] {
+		t.Fatalf("purchase-order request missing the reviewed ordering tools: %v", order)
+	}
+	if order["accounting.createInvoice"] {
+		t.Fatalf("purchase-order request unexpectedly includes invoicing: %v", order)
+	}
+	supplierOrder := selectedIDs("Order 100 packs from our supplier for next week.")
+	if !supplierOrder["purchasing.createPurchaseOrder"] || !supplierOrder["purchasing.listVendors"] {
+		t.Fatalf("supplier order request missing purchase-order tools: %v", supplierOrder)
+	}
+	mixed := selectedIDs("Draft a purchase order for the supplier and invoice the customer for the deposit.")
+	if !mixed["purchasing.createPurchaseOrder"] || !mixed["accounting.createInvoice"] {
+		t.Fatalf("mixed purchase-order and invoice request lost a write: %v", mixed)
+	}
 }
 
 func TestSelectChatToolSpecsCapsTheShortlist(t *testing.T) {
