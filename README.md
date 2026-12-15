@@ -44,6 +44,7 @@ The project is in alpha. [ROADMAP.md](ROADMAP.md) records supported scope and th
 | **People & projects** | Employee structure, attendance with late flags, derived leave balances, recruitment-lite through to hire, projects kanban, and expense claims with policy limits and duplicate detection                                                                                      |
 | **Marketing**         | Saved deterministic segments, campaigns with opt-out honoured at send time, and the append-only send log as the analytics (no tracking pixels)                                                                                                                                |
 | **Support**           | A composable customer support app with horizontal Inbox, Overview, Knowledge, Channels, and Settings tabs, a three-pane desk with queue triage, ticket and SLA context, the customer's own invoice balance, canned replies, KB articles, and copilot drafts a person releases |
+| **Workmate briefings** | The workmate composes compact A2UI v1.0 briefing surfaces from a closed catalog, with figures grounded in the current turn, grouped context, and follow-up buttons that message the workmate rather than execute actions. Surfaces stream, persist in the trajectory, reappear when a session is resumed, and stay visibly separate from governed approval cards |
 | **Documents**         | Folders, business-record links, and append-only version history with expiry signals                                                                                                                                                                                           |
 | **Understanding**     | `analytics.explainChange` decomposes a revenue change into exact, property-tested contributions with drill-to-invoice; `askYourBusiness` answers from cited extracts and proposes a governed action                                                                           |
 | **Signals**           | Cross-module needs-attention registry: deterministic producers aggregated red-first with evidence and a suggested governed action                                                                                                                                             |
@@ -77,6 +78,20 @@ Northwind demo conversations. It creates demo widget settings only when the
 workspace has none, so an existing embed token, auto-reply choice, or greeting
 is preserved. Use `--billing` to create one unpaid invoice for the refund
 conversation when Accounting is enabled.
+
+### Workmate briefings
+
+Workmate can turn a dense answer into an A2UI v1.0 briefing sheet: cards,
+columns, lists, text, dividers, and prompt buttons. It calls the built-in
+`show_surface` tool; the Go API validates a closed component catalog and
+wraps the tree into standard A2UI messages. The browser validates and processes
+those messages with `@a2ui/web_core`, then draws them with native Chaste
+components. Model text is rendered as plain or simple markdown, never as HTML,
+and there are no clickable links, images, form fields, data bindings, or
+function calls. A surface button sends a normal follow-up message to Workmate,
+so every resulting business action still passes through the governed executor,
+policy checks, approvals, and audit trail. Surfaces stream in, persist with the
+session, and appear again when the session is reopened.
 
 ### Settings workspace
 

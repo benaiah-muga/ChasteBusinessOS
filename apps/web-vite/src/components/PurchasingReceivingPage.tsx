@@ -426,7 +426,7 @@ export function PurchasingReceivingPage({ baseCurrency = null, actorId = null, o
               value={poNumber}
               onChange={(event) => setPoNumber(digitsOnly(event.currentTarget.value))}
               onKeyDown={(event) => {
-                if (event.key === "Enter") {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
                   event.preventDefault();
                   void openOrder(poNumber);
                 }

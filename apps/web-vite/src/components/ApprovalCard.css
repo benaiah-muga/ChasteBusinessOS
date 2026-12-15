@@ -1,10 +1,10 @@
 .chat-proposal {
   margin-top: 0.75rem;
-  border: 1px solid var(--line, #d8d4cc);
-  border-radius: 0.85rem;
-  background: var(--surface, #fffdf8);
-  padding: 0.9rem 1rem;
-  box-shadow: 0 1px 2px rgb(28 25 20 / 6%);
+  border: 1px solid var(--line, #e5dccb);
+  border-radius: var(--radius-md, 12px);
+  background: var(--paper-50, #fffdf8);
+  padding: 1rem 1.05rem;
+  box-shadow: var(--shadow-soft, 0 1px 2px rgb(28 25 20 / 6%));
 }
 
 .chat-proposal-head {
@@ -20,7 +20,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted, #6f6a61);
+  color: var(--gold-700, #7d5e1a);
 }
 
 .chat-proposal h3 {
@@ -43,7 +43,7 @@
   margin: 0.55rem 0 0;
   font-size: 0.84rem;
   line-height: 1.45;
-  color: var(--muted, #6f6a61);
+  color: var(--ink-400, #6b6559);
 }
 
 .chat-proposal-memo {
@@ -70,7 +70,7 @@
 }
 
 .chat-proposal-table th {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted, #6f6a61);
@@ -106,20 +106,20 @@
 }
 
 .chat-proposal-approve {
-  background: var(--accent, #1f5c4a);
-  color: #fff;
+  background: var(--ink-900, #171613);
+  color: var(--paper-50, #fffdf8);
 }
 
 .chat-proposal-reject {
   background: transparent;
   color: var(--ink, #26231d);
-  border: 1px solid var(--line, #d8d4cc) !important;
+  border: 1px solid var(--line, #e5dccb) !important;
 }
 
 .chat-proposal-link {
   margin-left: auto;
   font-size: 0.8rem;
-  color: var(--accent, #1f5c4a);
+  color: var(--gold-700, #7d5e1a);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -132,7 +132,7 @@
 }
 
 .chat-proposal-outcome {
-  color: var(--accent, #1f5c4a);
+  color: var(--success, #4f6b52);
 }
 
 .chat-proposal-error {

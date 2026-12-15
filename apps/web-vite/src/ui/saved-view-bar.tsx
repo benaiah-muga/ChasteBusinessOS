@@ -80,7 +80,7 @@ export function SavedViewBar<T>({
       })}
       {saving ? (
         <span className="saved-view-save">
-          <input autoFocus value={name} maxLength={60} placeholder="View name" aria-label="Saved view name" onChange={(event) => setName(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter") save(); if (event.key === "Escape") setSaving(false); }} />
+          <input autoFocus value={name} maxLength={60} placeholder="View name" aria-label="Saved view name" onChange={(event) => setName(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) save(); if (event.key === "Escape") setSaving(false); }} />
           <button type="button" onClick={save} disabled={!name.trim()}>Save</button>
           <button type="button" aria-label="Cancel saving view" onClick={() => setSaving(false)}><X size={9} /></button>
         </span>

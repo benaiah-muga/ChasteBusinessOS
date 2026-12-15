@@ -214,7 +214,7 @@ function sameBomComponents(
   right: readonly ManufacturingBomComponent[],
 ): boolean {
   if (left.length !== right.length) return false;
-  const sortBySku = (components: readonly ManufacturingBomComponent[]) => [...components].sort((a, b) => a.sku < b.sku ? -1 : a.sku > b.sku ? 1 : 0);
+  const sortBySku = (components: readonly ManufacturingBomComponent[]) => components.toSorted((a, b) => a.sku < b.sku ? -1 : a.sku > b.sku ? 1 : 0);
   const sortedLeft = sortBySku(left);
   const sortedRight = sortBySku(right);
   return sortedLeft.every((component, index) => {

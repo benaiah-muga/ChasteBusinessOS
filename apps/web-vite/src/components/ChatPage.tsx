@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowDown,
   ArrowUpRight,
   BookOpenCheck,
   Clipboard,
@@ -80,7 +81,7 @@ function clearChatPromptFromUrl() {
 type StarterPrompt = { icon: typeof Landmark; label: string; prompt: string; group: string };
 
 const STARTER_PROMPTS: StarterPrompt[] = [
-  { icon: Landmark, label: "Cash and runway", prompt: "Give me the cash position, the 13-week forecast, and the three largest risks to runway.", group: "Money" },
+  { icon: Landmark, label: "Cash and runway", prompt: "Give me the cash position, the 13-week forecast, and the three largest risks to runway. Present the headline numbers and next steps as a visual briefing.", group: "Money" },
   { icon: TrendingUp, label: "What changed this month?", prompt: "Explain what changed in revenue and expenses this month, with the exact invoices and bills behind the biggest movements.", group: "Money" },
   { icon: FileText, label: "Draft an invoice", prompt: "Draft an invoice. Ask me for the customer, line items, and due date you need.", group: "Sales" },
   { icon: Clipboard, label: "Catch me up", prompt: "Give me a short brief of what needs my attention today, what changed since yesterday, and what you recommend I do first.", group: "Work" },
@@ -94,6 +95,7 @@ const COMMANDS: { command: string; label: string; prompt: string }[] = [
   { command: "/cash", label: "Cash position and forecast", prompt: "Give me the cash position, the 13-week forecast, and the three largest risks to runway." },
   { command: "/report", label: "Explain a change", prompt: "Explain what changed in revenue and expenses this month, with the biggest contributing invoices and bills." },
   { command: "/brief", label: "Brief me on my queue", prompt: "Give me a short brief of what needs my attention today and what you recommend I do first." },
+  { command: "/briefing", label: "Visual briefing", prompt: "Give me a compact visual briefing of cash, receivables, payables, and my top three priorities today." },
   { command: "/reorder", label: "Prepare a reorder plan", prompt: "Review stock at or below its reorder point and prepare a replenishment plan for my approval." },
   { command: "/approvals", label: "Summarize pending approvals", prompt: "Summarize the approvals waiting on me, the risk, and your recommendation for each." },
   { command: "/notifications", label: "Review notifications", prompt: "Review my recent notifications, unread first, and tell me what actually needs a response." },
@@ -130,7 +132,7 @@ export function ChatPage({ organizationId = null, actorId = null, userName = nul
   const [sessionReady, setSessionReady] = useState(!organizationId || !actorId);
   const [resumeError, setResumeError] = useState<string | null>(null);
   const promptAppliedRef = useRef(false);
-  const scrollRef = useAutoScroll(messages);
+  const { ref: scrollContainerRef, scrollRef, atBottom, onScroll, scrollToBottom } = useAutoScroll(messages);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const { toast } = useToast();
 
@@ -283,15 +285,22 @@ export function ChatPage({ organizationId = null, actorId = null, userName = nul
     setCommandsOpen(false);
     setSourceOpen(false);
     void chatStore.send(exactCommand ? exactCommand.prompt : text, attached);
+    scrollToBottom();
   }
 
   function startNewConversation() {
     resetChat();
+    scrollToBottom();
     clearChatSessionParam();
     setConfirmNew(false);
     setInput("");
     setResumeError(null);
     toast({ title: "New conversation", description: "The previous thread remains available in Agent runs.", tone: "success" });
+  }
+
+  function jumpToLatest() {
+    scrollToBottom();
+    requestAnimationFrame(() => scrollRef.current?.focus({ preventScroll: true }));
   }
 
   function usePrompt(prompt: string) {
@@ -329,7 +338,7 @@ export function ChatPage({ organizationId = null, actorId = null, userName = nul
               <div>
                 <p className="section-kicker">Your workmate</p>
                 <h1>Workmate</h1>
-                <p className="chat-page-copy">Ask about the books, plan a change, or tell me what to do. Every action is governed and reversible.</p>
+                <p className="chat-page-copy">Ask about the books, plan a change, or tell me what to do. Briefings use the records you can see; every action is governed and reversible.</p>
               </div>
             </div>
             <div className="chat-page-controls">
@@ -388,7 +397,14 @@ export function ChatPage({ organizationId = null, actorId = null, userName = nul
             </div>
           )}
 
-          <div ref={scrollRef} className="chat-page-scroll">
+          <div
+            ref={scrollContainerRef}
+            className="chat-page-scroll"
+            role="region"
+            aria-label="Conversation transcript"
+            tabIndex={-1}
+            onScroll={onScroll}
+          >
             {empty ? (
               <div className="chat-welcome">
                 <div className="chat-welcome-mark"><BrandMark variant="gold" size="lg" /></div>
@@ -414,7 +430,17 @@ export function ChatPage({ organizationId = null, actorId = null, userName = nul
                 </div>
               </div>
             ) : (
-              <MessageList messages={messages} busy={busy} organizationId={organizationId} />
+              <MessageList
+                messages={messages}
+                busy={busy}
+                organizationId={organizationId}
+                onFollowLatest={scrollToBottom}
+              />
+            )}
+            {!atBottom && (
+              <button type="button" className="chat-jump-latest" onClick={jumpToLatest}>
+                <ArrowDown size={14} aria-hidden="true" /> Jump to latest
+              </button>
             )}
           </div>
 

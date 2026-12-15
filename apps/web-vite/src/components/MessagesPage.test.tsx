@@ -1428,6 +1428,34 @@ it("sends page presence heartbeats and typing updates through the Go session rou
     expect(posts[0]).toMatchObject({ capabilityId: "messaging.sendMessage", input: { body: "@Grace", mentions: [{ type: "user", id: other }] }, intentId: expect.any(String) });
   });
 
+  it("does not send the Enter that confirms an IME composition", async () => {
+    const posts: Record<string, unknown>[] = [];
+    vi.stubGlobal("fetch", router([
+      moduleRoute,
+      emptyList(),
+      threadRoute(),
+      peopleRoute,
+      presenceRoute,
+      {
+        match: (path, init) => {
+          if (!isGoCapability(path, init, "messaging.sendMessage")) return null;
+          posts.push(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
+          return Response.json({ ok: true, data: { messageId: "11111111-1111-4111-8111-111111111111" } });
+        },
+      },
+    ]));
+    render(<MessagesPage />);
+
+    const composer = await screen.findByLabelText("Message general") as HTMLTextAreaElement;
+    await screen.findAllByText("Morning all");
+    fireEvent.change(composer, { target: { value: "こんにちは" } });
+    fireEvent(composer, new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, isComposing: true }));
+    expect(posts).toHaveLength(0);
+
+    fireEvent(composer, new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await waitFor(() => expect(posts).toHaveLength(1), { timeout: 5_000 });
+  });
+
   it("sends agent-enabled and @agent messages and replies through Go", async () => {
     vi.stubGlobal("__GO_MESSAGING_SEND_SLICE__", true);
     const paths: string[] = [];

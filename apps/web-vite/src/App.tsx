@@ -451,7 +451,7 @@ function AuthenticatedApp({ pathname }: { pathname: string }) {
             <a className="rail-brand" href="/" aria-label="Chaste BusinessOS home">
               <BrandMark variant="gold" size="sm" />
               <span className="rail-brand-copy">
-                <span>Open source · built for everyone</span>
+                <span>Open source</span>
                 <span>Chaste <strong>BusinessOS</strong></span>
               </span>
               <span className="rail-brand-badge">AI</span>

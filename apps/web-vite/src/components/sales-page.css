@@ -634,7 +634,7 @@
   padding: 0.22rem 0.5rem;
   background: #fff2dc;
   color: #87591a;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 
@@ -684,7 +684,7 @@
     padding: 0.8rem;
   }
 }
-.sales-empty-action { margin-top: 13px; min-height: 34px; border: 1px solid var(--ink-900); border-radius: 7px; padding: 0 13px; background: var(--ink-900); color: var(--paper-50); cursor: pointer; font-size: 11px; font-weight: 650; }
+.sales-empty-action { margin-top: 13px; min-height: 34px; border: 1px solid var(--ink-900); border-radius: 7px; padding: 0 13px; background: var(--ink-900); color: var(--paper-50); cursor: pointer; font-size: 12.5px; font-weight: 650; }
 .sales-empty-action:hover:not(:disabled) { background: var(--ink-700); }
 
 .sales-quote-list td button + button,

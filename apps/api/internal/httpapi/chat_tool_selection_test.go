@@ -106,6 +106,25 @@ func TestSelectChatToolSpecsPrioritizesCashAndOverdueReads(t *testing.T) {
 	}
 }
 
+func TestVisualBriefingRequestsKeepTheirSpecificReads(t *testing.T) {
+	cash := selectedIDs("Give me the cash position, the 13-week forecast, and the three largest risks to runway. Present the headline numbers and next steps as a visual briefing.")
+	if !cash["accounting.cashFlow"] || !cash["accounting.cashForecast"] {
+		t.Fatalf("visual cash briefing lost its specific reads: %v", cash)
+	}
+	panel := selectedIDs("Give me a compact visual briefing of cash, receivables, payables, and my top three priorities today.")
+	for _, want := range []string{"accounting.cashFlow", "accounting.cashForecast", "accounting.arAging", "purchasing.apAging"} {
+		if !panel[want] {
+			t.Fatalf("visual briefing missing %s: %v", want, panel)
+		}
+	}
+	if isChatBriefRequest("Give me a compact visual briefing of cash, receivables, and payables.") {
+		t.Fatal("a visual briefing should not take the daily brief shortcut")
+	}
+	if !isChatBriefRequest("Give me the daily briefing for today.") {
+		t.Fatal("an explicit daily briefing should still take the daily brief shortcut")
+	}
+}
+
 func TestChatBriefIntentDoesNotHijackSpecificTodayQuestions(t *testing.T) {
 	if isChatBriefRequest("What invoices are due today?") {
 		t.Fatal("a specific invoice question should not become a composed brief")

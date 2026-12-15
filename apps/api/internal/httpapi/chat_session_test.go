@@ -642,7 +642,7 @@ func TestBuildChatToolsFiltersAndRejectsCollisions(t *testing.T) {
 	if err != nil {
 		t.Fatalf("buildChatTools: %v", err)
 	}
-	if len(tools) != 8 || byName["crm_listCustomers"].ID != "crm.listCustomers" {
+	if len(tools) != 9 || byName["crm_listCustomers"].ID != "crm.listCustomers" {
 		t.Fatalf("tools=%+v byName=%v", tools, byName)
 	}
 	if _, exists := byName["documents_searchMemory"]; exists {
@@ -652,8 +652,8 @@ func TestBuildChatToolsFiltersAndRejectsCollisions(t *testing.T) {
 		t.Fatalf("file_ticket spec=%+v", tools[1])
 	}
 	if tools[3].Name != "capability_search" || tools[4].Name != "capability_invoke" ||
-		tools[5].Name != "resolve_entity" || tools[6].Name != "notifications_inbox" || tools[7].Name != "approvals_inbox" {
-		t.Fatalf("built-in specs=%+v %+v %+v %+v %+v", tools[3], tools[4], tools[5], tools[6], tools[7])
+		tools[5].Name != "resolve_entity" || tools[6].Name != "show_surface" || tools[7].Name != "notifications_inbox" || tools[8].Name != "approvals_inbox" {
+		t.Fatalf("built-in specs=%+v %+v %+v %+v %+v %+v", tools[3], tools[4], tools[5], tools[6], tools[7], tools[8])
 	}
 	if _, _, err := buildChatTools([]capability.AgentToolSpec{
 		{ID: "crm.a.b", InputSchema: json.RawMessage(`{}`)},
@@ -665,15 +665,15 @@ func TestBuildChatToolsFiltersAndRejectsCollisions(t *testing.T) {
 		t.Fatal("capability colliding with a built-in tool must fail closed")
 	}
 	unfiltered, _, err := buildChatTools(agentTools, nil, false)
-	if err != nil || len(unfiltered) != 9 {
+	if err != nil || len(unfiltered) != 10 {
 		t.Fatalf("unrestricted tools=%d err=%v", len(unfiltered), err)
 	}
 	briefTools, _, err := buildChatTools(agentTools, nil, true)
-	if err != nil || len(briefTools) != 9 {
+	if err != nil || len(briefTools) != 10 {
 		t.Fatalf("brief tools=%d err=%v", len(briefTools), err)
 	}
-	if briefTools[7].Name != "recent_changes" || briefTools[8].Name != "daily_brief" {
-		t.Fatalf("brief specs=%+v %+v", briefTools[7], briefTools[8])
+	if briefTools[8].Name != "recent_changes" || briefTools[9].Name != "daily_brief" {
+		t.Fatalf("brief specs=%+v %+v", briefTools[8], briefTools[9])
 	}
 	if allowed := chatAllowedModules(&session.ResolvedUser{ModulesRestricted: true, EnabledModules: []string{"crm"}}); !allowed["crm"] || !allowed["iam"] || allowed["documents"] {
 		t.Fatalf("allowed modules=%v", allowed)

@@ -1,11 +1,14 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { ArrowUp, Check, Copy, Layers3 } from "lucide-react";
 import { answerChatAsk, chatStore, useChat, type AskPayload, type ChatMsg } from "../chat-store";
 import { CHAT_MESSAGE_MAX_UNITS, type ChatUsage } from "../api/chat";
 import { ApprovalCard } from "./ApprovalCard";
+import { MarkdownLite, sanitizeReply } from "./SafeMarkdown";
 import { WorkmateRecordCard } from "./WorkmateRecordCard";
 import { BrandMark } from "../ui/brand-mark";
 import "./ChatTranscript.css";
+
+const AgentSurface = lazy(() => import("./AgentSurface").then((module) => ({ default: module.AgentSurface })));
 
 const TOOL_MODULE_LABELS: Record<string, string> = {
   accounting: "Accounting",
@@ -27,6 +30,7 @@ const TOOL_MODULE_LABELS: Record<string, string> = {
 
 /** Turns a capability id into a readable tool action for the transcript. */
 export function formatToolName(name: string): string {
+  if (name === "show_surface") return "Briefing sheet";
   const [module, ...rest] = name.split(".");
   const action = rest.join(".") || module || name;
   const label = action
@@ -42,16 +46,6 @@ export function formatTokens(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
   return String(n);
-}
-
-/**
- * Models occasionally answer with markdown and the odd em dash. The legacy
- * helper targeted the ASCII hyphen (mangling hyphenated words and list
- * bullets) instead of the em dash; this replaces the real dash characters so
- * no em dash ever reaches the screen and hyphens survive untouched.
- */
-export function sanitizeReply(text: string): string {
-  return text.replace(/\u2014/g, ", ").replace(/[\u2012\u2013\u2015]/g, "-").replace(/\u2011/g, "-").replace(/\u202f/g, " ");
 }
 
 export function UsageChip({ usage }: { usage: ChatUsage }) {
@@ -75,9 +69,13 @@ export function UsageChip({ usage }: { usage: ChatUsage }) {
 }
 
 /** Clarification card: options to tap, or free text; locks after answering. */
-function AskCard({ ask, answered }: { ask: AskPayload; answered?: string }) {
+function AskCard({ ask, answered, onAnswered }: { ask: AskPayload; answered?: string; onAnswered?: () => void }) {
   const [other, setOther] = useState("");
   const done = answered !== undefined;
+  const answer = (choice: string) => {
+    answerChatAsk(ask.id, choice);
+    onAnswered?.();
+  };
   return (
     <div className="chat-ask">
       <p className="chat-ask-question">{ask.question}</p>
@@ -88,7 +86,7 @@ function AskCard({ ask, answered }: { ask: AskPayload; answered?: string }) {
           {ask.options.length > 0 && (
             <div className="chat-ask-options">
               {ask.options.map((option) => (
-                <button key={option} type="button" onClick={() => answerChatAsk(ask.id, option)}>
+                <button key={option} type="button" onClick={() => answer(option)}>
                   {option}
                 </button>
               ))}
@@ -100,7 +98,7 @@ function AskCard({ ask, answered }: { ask: AskPayload; answered?: string }) {
               onSubmit={(event) => {
                 event.preventDefault();
                 const text = other.trim();
-                if (text) answerChatAsk(ask.id, text);
+                if (text) answer(text);
               }}
             >
               <input
@@ -120,76 +118,6 @@ function AskCard({ ask, answered }: { ask: AskPayload; answered?: string }) {
   );
 }
 
-function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
-  // Order matters: code spans first so their contents are untouched.
-  const pattern = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)|(__[^_]+__)|(_[^_\n]+_)/g;
-  const nodes: React.ReactNode[] = [];
-  let last = 0;
-  let match: RegExpExecArray | null;
-  let index = 0;
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > last) nodes.push(text.slice(last, match.index));
-    const token = match[0];
-    const key = `${keyPrefix}-${index++}`;
-    if (token.startsWith("`")) {
-      nodes.push(<code key={key}>{token.slice(1, -1)}</code>);
-    } else if (token.startsWith("**") || token.startsWith("__")) {
-      nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
-    } else {
-      nodes.push(<em key={key}>{token.slice(1, -1)}</em>);
-    }
-    last = match.index + token.length;
-  }
-  if (last < text.length) nodes.push(text.slice(last));
-  return nodes;
-}
-
-/** Block-level: paragraphs, bullets, numbered lists; inline styling within. */
-function MarkdownLite({ text }: { text: string }) {
-  const lines = sanitizeReply(text).split("\n");
-  const blocks: React.ReactNode[] = [];
-  let list: { ordered: boolean; items: string[] } | null = null;
-
-  const flushList = (key: string) => {
-    if (!list) return;
-    const items = list.items.map((item, index) => (
-      <li key={index} className="leading-relaxed">
-        {renderInline(item, `${key}-${index}`)}
-      </li>
-    ));
-    blocks.push(list.ordered ? <ol key={key}>{items}</ol> : <ul key={key}>{items}</ul>);
-    list = null;
-  };
-
-  lines.forEach((rawLine, index) => {
-    const line = rawLine.trimEnd();
-    const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);
-    const numbered = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
-    if (bullet) {
-      if (!list || list.ordered) flushList(`b${index}`);
-      list = list ?? { ordered: false, items: [] };
-      list.items.push(bullet[1]!);
-      return;
-    }
-    if (numbered) {
-      if (!list || !list.ordered) flushList(`b${index}`);
-      list = list ?? { ordered: true, items: [] };
-      list.items.push(numbered[2]!);
-      return;
-    }
-    flushList(`b${index}`);
-    if (!line.trim()) return;
-    blocks.push(
-      <p key={`p${index}`} className="whitespace-pre-wrap leading-relaxed">
-        {renderInline(line, `p${index}`)}
-      </p>,
-    );
-  });
-  flushList("b-end");
-
-  return <div className="chat-markdown">{blocks}</div>;
-}
-
 export function scrollChatToBottom(ref: RefObject<HTMLDivElement | null>) {
   requestAnimationFrame(() => {
     // scrollTop assignment works in jsdom too, where scrollTo does not exist.
@@ -199,10 +127,88 @@ export function scrollChatToBottom(ref: RefObject<HTMLDivElement | null>) {
 
 export function useAutoScroll(dependency: unknown) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
+  const [atBottom, setAtBottom] = useState(true);
+  const atBottomRef = useRef(true);
+  const userScrollRef = useRef(false);
+  // The dock mounts its scroll container only while open, so a mount-time
+  // effect would never see it. A callback ref rebinds when the element changes.
+  const setScrollRef = useCallback((element: HTMLDivElement | null) => {
+    scrollRef.current = element;
+    setScrollElement(element);
+  }, []);
+
+  useEffect(() => {
+    const element = scrollElement;
+    if (!element) return;
+    // A fresh scroll container (the dock opens and closes) starts following
+    // the latest message instead of inheriting the previous container's state.
+    userScrollRef.current = false;
+    atBottomRef.current = true;
+    setAtBottom(true);
+    const markScroll = () => {
+      userScrollRef.current = true;
+    };
+    const markPointerScroll = (event: PointerEvent) => {
+      if (event.target === element) userScrollRef.current = true;
+    };
+    const scrollKeys = new Set([" ", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
+    const markKeyScroll = (event: KeyboardEvent) => {
+      if (!scrollKeys.has(event.key)) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      userScrollRef.current = true;
+    };
+    const options: AddEventListenerOptions = { passive: true };
+    element.addEventListener("wheel", markScroll, options);
+    element.addEventListener("touchmove", markScroll, options);
+    element.addEventListener("pointerdown", markPointerScroll, options);
+    element.addEventListener("keydown", markKeyScroll);
+    // Content can grow after layout, for example when a lazy briefing mounts
+    // or a streamed line wraps. Keep a reader who is at the bottom there.
+    const observer = new MutationObserver(() => {
+      if (atBottomRef.current) scrollChatToBottom(scrollRef);
+    });
+    observer.observe(element, { childList: true, subtree: true });
+    return () => {
+      element.removeEventListener("wheel", markScroll);
+      element.removeEventListener("touchmove", markScroll);
+      element.removeEventListener("pointerdown", markPointerScroll);
+      element.removeEventListener("keydown", markKeyScroll);
+      observer.disconnect();
+    };
+  }, [scrollElement]);
+
   useLayoutEffect(() => {
+    if (atBottom) scrollChatToBottom(scrollRef);
+  }, [atBottom, dependency, scrollElement]);
+
+  function onScroll() {
+    const element = scrollRef.current;
+    if (!element) return;
+    const nearBottom = element.scrollHeight - element.scrollTop - element.clientHeight < 120;
+    if (nearBottom) {
+      userScrollRef.current = false;
+      if (!atBottomRef.current) {
+        atBottomRef.current = true;
+        setAtBottom(true);
+      }
+      return;
+    }
+    if (atBottomRef.current && userScrollRef.current) {
+      atBottomRef.current = false;
+      setAtBottom(false);
+    }
+  }
+
+  function scrollToBottom() {
+    userScrollRef.current = false;
+    atBottomRef.current = true;
+    setAtBottom(true);
     scrollChatToBottom(scrollRef);
-  }, [dependency]);
-  return scrollRef;
+  }
+
+  return { ref: setScrollRef, scrollRef, atBottom, onScroll, scrollToBottom };
 }
 
 /** Message transcript shared by the chat page and the dock. */
@@ -211,11 +217,13 @@ export function MessageList({
   busy,
   compact = false,
   organizationId = null,
+  onFollowLatest,
 }: {
   messages: ChatMsg[];
   busy: boolean;
   compact?: boolean;
   organizationId?: string | null;
+  onFollowLatest?: () => void;
 }) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
@@ -288,13 +296,28 @@ export function MessageList({
                   </span>
                 )
               )}
+              {(message.surfaces ?? []).length > 0 && (
+                <Suspense fallback={<div className="chat-surface-loading" role="status">Preparing briefing…</div>}>
+                  {message.surfaces!.map((surface, surfaceIndex) => (
+                    <AgentSurface
+                      key={`${index}-${surfaceIndex}-${surface.title}`}
+                      surface={surface}
+                      busy={busy}
+                      onAction={(prompt) => {
+                        void chatStore.send(prompt);
+                        onFollowLatest?.();
+                      }}
+                    />
+                  ))}
+                </Suspense>
+              )}
               {message.compactedToMessages !== undefined && (
                 <div className="chat-compaction" role="status">
                   <Layers3 size={13} aria-hidden="true" />
                   <span>Older context summarized to keep the session moving. {message.compactedToMessages} recent messages kept.</span>
                 </div>
               )}
-              {message.ask && <AskCard ask={message.ask} answered={message.answered} />}
+              {message.ask && <AskCard ask={message.ask} answered={message.answered} onAnswered={onFollowLatest} />}
               {message.card && <WorkmateRecordCard card={message.card} />}
               {message.proposal && <ApprovalCard proposal={message.proposal} organizationId={organizationId} />}
               <div className="chat-message-footer">
@@ -338,17 +361,6 @@ export function ChatComposer({
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  function autosize() {
-    const element = textareaRef.current;
-    if (!element) return;
-    element.style.height = "0px";
-    element.style.height = `${Math.min(element.scrollHeight, 160)}px`;
-  }
-
-  useLayoutEffect(() => {
-    autosize();
-  }, [value]);
-
   useLayoutEffect(() => {
     if (autoFocus) textareaRef.current?.focus();
   }, [autoFocus]);
@@ -368,6 +380,7 @@ export function ChatComposer({
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter" && !event.shiftKey) {
+            if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
             event.preventDefault();
             onSend();
           }

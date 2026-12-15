@@ -18,7 +18,7 @@
 
 .invitation-brand { display: inline-flex; align-items: center; gap: 10px; color: #26362f; font-weight: 700; text-decoration: none; }
 .invitation-brand span { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: #fff; background: #276047; }
-.invitation-kicker { margin: 34px 0 8px; color: #567365; font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.invitation-kicker { margin: 34px 0 8px; color: #567365; font-size: 13px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
 .invitation-card h1 { margin: 0; color: #17231f; font-size: clamp(30px, 6vw, 40px); letter-spacing: -.04em; }
 .invitation-intro { color: #64716a; line-height: 1.6; }
 .invitation-details { margin: 28px 0; border-top: 1px solid #e6ebe7; }

@@ -221,6 +221,8 @@ func runChatSessionLoop(ctx context.Context, deps chatLoopDeps) (chatLoopResult,
 				if deps.onEvent != nil {
 					deps.onEvent("ask", chatQuestionContent(call))
 				}
+			case capabilityID == "show_surface":
+				toolResult, ok, errorMessage = deps.showSurface(call)
 			case capabilityID == "recent_changes" && deps.recentChanges != nil:
 				toolResult, ok, errorMessage = deps.recentChanges(ctx, user, call)
 				emitResult = true
@@ -700,6 +702,9 @@ func (deps chatLoopDeps) invokeCapability(ctx context.Context, user *session.Res
 func chatToolFallbackMessage(capabilityID, result string, ok bool) string {
 	if capabilityID == "daily_brief" && ok {
 		return "I gathered the daily brief from signals, finance, stock, tasks, leave, support, approvals, and recent changes. I could not phrase the summary because the AI provider is temporarily unavailable. The underlying data is current; ask me again in a moment for the short version."
+	}
+	if capabilityID == "show_surface" && ok {
+		return "I prepared a visual briefing, but the AI provider is temporarily unavailable before I could add the explanation. The briefing stays in the conversation, and I can continue when you ask again."
 	}
 	if capabilityID == "capability_search" && ok {
 		return "I found matching governed capabilities, but the AI provider is temporarily unavailable before I could act on them. Ask me again in a moment and I will continue."

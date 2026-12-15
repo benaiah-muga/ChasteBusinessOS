@@ -1927,7 +1927,7 @@ export function PosPage({ baseCurrency = null, actorId = null, organizationId = 
                                 disabled={busy || saleLocked}
                                 onChange={(event) => setCatalogQuery(event.target.value)}
                                 onKeyDown={(event) => {
-                                  if (event.key === "Enter" && catalogResults[0]) {
+                                  if (event.key === "Enter" && catalogResults[0] && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
                                     event.preventDefault();
                                     addCatalogItem(catalogResults[0]);
                                   }

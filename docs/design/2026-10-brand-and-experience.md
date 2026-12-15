@@ -1,6 +1,6 @@
 # Brand and experience direction, October 2026
 
-Status: implemented foundation, with a prioritized backlog
+Status: implemented foundation, refreshed December 2026 under ADR 0106
 Scope: the Vite product shell, Workmate, Inbox, Settings, and shared UI primitives
 Brand source: `assets/chastelogo.jpg` and the campaign image `assets/banner.png`
 
@@ -42,7 +42,7 @@ Supporting rules:
 
 - Gold is never used as a large fill behind white text. Primary actions are ink.
 - Semantic color stays semantic: sage for healthy, clay for danger, amber for attention.
-- The display face is the system grotesque with tight tracking. Editorial serif is reserved for the login story, portal, and print, where it carries the brand rather than the workflow.
+- The UI face is locally bundled Inter Variable with tight tracking. Newsreader Variable carries the editorial moments in the login story and the Workmate welcome, while the portal and print surfaces keep their system serif; JetBrains Mono Variable carries data and code.
 - The real interlocking-loop mark is used in the rail, login, Workmate, dock, loader, favicon, and touch icon. The mark is transparent and has a gold variant for dark surfaces.
 - The loading state is a custom orbit: a gold ring, the real mark, a breathing scale, and a spark. It replaces the old "Loading workspace page..." string.
 
@@ -93,12 +93,17 @@ The chat surface now follows the conversation patterns that modern agent UIs hav
 
 - A welcome state with grouped starters for money, work, people, and inventory.
 - A persistent session card for mode, authority, context tokens, approvals, and agent runs.
-- Slash commands (`/invoice`, `/bill`, `/cash`, `/report`, `/brief`, `/reorder`, `/approvals`).
+- Slash commands (`/invoice`, `/bill`, `/cash`, `/report`, `/brief`, `/briefing`, `/reorder`, `/approvals`).
 - A session context meter, step and tool strip, stop and queue controls, clarification cards, record cards, proposal cards, and token feedback.
 - Copy transcript, new-conversation confirmation, and a clear statement that the old thread remains in Agent runs.
 - No purple "agent" color. The workmate is gold and ink like the brand.
 
 The floating dock uses the same store and the same visual language, so the conversation survives resizing.
+
+Workmate can also compose A2UI v1.0 briefing sheets from a closed catalog of
+layout, card, text, and button components. They render inside the transcript
+with native Chaste styling; their buttons send follow-up messages rather than
+executing business actions. See [ADR 0106](../adr/0106-workmate-a2ui-surfaces-and-interface-refresh.md).
 
 ## Command palette
 

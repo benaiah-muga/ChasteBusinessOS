@@ -423,6 +423,31 @@ describe("chat store", () => {
     expect(assistant.ask).toEqual({ id: "ask-1", question: "Which payroll run?", options: ["October", "September"], allowOther: true });
   });
 
+  it("rebuilds A2UI briefing surfaces from a trajectory", () => {
+    const at = "2026-10-20T09:00:00.000Z";
+    const messages = transcriptFromEvents([
+      { seq: 1, role: "user", content: { text: "Give me a cash briefing." }, at },
+      {
+        seq: 2,
+        role: "surface",
+        content: {
+          surface: {
+            title: "Cash brief",
+            messages: [
+              { version: "1.0", createSurface: { surfaceId: "workmate-call-1", catalogId: "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" } },
+              { version: "1.0", updateComponents: { surfaceId: "workmate-call-1", components: [{ id: "root", component: "Text", text: "Cash is $1.2M.", variant: "body" }] } },
+            ],
+          },
+        },
+        at,
+      },
+      { seq: 3, role: "assistant", content: { text: "Here is the brief." }, at },
+    ]);
+    expect(messages).toHaveLength(2);
+    expect(messages[1]!.surfaces).toHaveLength(1);
+    expect(messages[1]!.surfaces?.[0]?.title).toBe("Cash brief");
+  });
+
   it("drops a stored session that the server no longer has", async () => {
     window.localStorage.setItem("chaste:chat:session:v1", JSON.stringify({
       organizationId: "org-1",

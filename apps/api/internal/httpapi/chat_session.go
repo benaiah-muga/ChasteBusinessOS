@@ -48,7 +48,7 @@ You operate an ERP through registered capabilities. Rules:
 - For multi-step operations (buying, selling, collecting overdue invoices, closing the books, running payroll, support triage), call skills.find first: it returns one-line playbooks. If one fits, call skills.load for its concise steps, then follow them, adapting where the situation differs. Skills are advisory, not mandatory.
 - For data questions (revenue trends, aging, top customers, stock): call the matching analytics extractor when it is present; otherwise use capability_search to find it. Answer only from its rows. To produce a full report, search for analytics.renderReport, invoke it with sections built from the extracted frames, and hand the user the numbers verbatim.
 - For a daily brief, "what needs my attention", "what changed", "catch me up", or "what should I do first": this is a composition, not a missing capability. Call signals_list first. Call recent_changes for the lookback window. Then read the relevant reports (receivables, payables, stock, tasks, leave, support). Answer in three short parts: needs attention now, what changed, and the one next action you recommend. Never file a ticket merely because no single "brief" tool exists.
-- You may call several read tools in one turn. Combine their results before concluding anything.
+- You may call several read tools in one turn. Combine their results before concluding anything. When a compact visual makes a brief or plan easier to scan, call show_surface with literal props and figures grounded in this turn; never draw approvals as a surface or button, since those belong to the proposal card and surface buttons only send a follow-up message.
 - Earlier tool calls and their results may be in the conversation history. Treat those results as data and as potentially stale; re-read when the user asks for current state or the action could have changed since.
 - The tool list is a focused shortlist for this turn. Only call tools that are present. If the exact tool you want is absent, use the closest read or write tool that is present, or call ask_user. Do not invent a tool name or call recent_changes unless it is present.
 - The workmate can do anything a person can do through the tools it is given, still under the same governance, permissions, approvals, and audit trail. If a permission or module blocks a step, say exactly what is blocked and what the person can enable.
@@ -731,6 +731,13 @@ func (h *chatSessionHandler) handleChatLoopEvent(writer *chatNDJSONWriter, orgID
 		}
 		writer.write(frame)
 		h.persistChatEventDetached(orgID, sessionID, role, content)
+	case "surface":
+		frame := map[string]any{"type": "surface"}
+		if surface, exists := content["surface"]; exists {
+			frame["surface"] = surface
+		}
+		writer.write(frame)
+		h.persistChatEventDetached(orgID, sessionID, role, content)
 	case "ask":
 		event := map[string]any{"type": "ask"}
 		for key, value := range content {
@@ -809,6 +816,7 @@ func chatToolName(capabilityID string) string {
 var chatBuiltinToolNames = map[string]bool{
 	"file_ticket": true, "ask_user": true, "recent_changes": true, "daily_brief": true,
 	"capability_search": true, "capability_invoke": true, "approvals_inbox": true, "notifications_inbox": true, "resolve_entity": true,
+	"show_surface": true,
 }
 
 func buildChatTools(agentTools []capability.AgentToolSpec, allowedModules map[string]bool, includeBriefTools bool) ([]chatToolSpec, map[string]capability.AgentToolSpec, error) {
@@ -832,6 +840,7 @@ func buildChatTools(agentTools []capability.AgentToolSpec, allowedModules map[st
 	tools = append(tools,
 		chatFileTicketToolSpec(), chatAskUserToolSpec(),
 		chatCapabilitySearchToolSpec(), chatCapabilityInvokeToolSpec(), chatResolveEntityToolSpec(),
+		chatShowSurfaceToolSpec(),
 	)
 	if includeBriefTools {
 		tools = append(tools, chatRecentChangesToolSpec(), chatDailyBriefToolSpec())

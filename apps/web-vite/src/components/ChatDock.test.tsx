@@ -104,6 +104,25 @@ describe("ChatDock", () => {
     expect(screen.getByText("Any overdue invoices?")).not.toBeNull();
   });
 
+  it("tracks scroll intent when the dock opens and moves focus on jump-to-latest", async () => {
+    render(<ChatDock pathname="/projects" />);
+    fireEvent.click(screen.getByRole("button", { name: "Open chat" }));
+    const dialog = await screen.findByRole("dialog", { name: "Chat with your workmate" });
+    await screen.findByText(/Hi, I'm your business workmate/);
+    const scroller = dialog.querySelector<HTMLDivElement>(".chat-dock-scroll");
+    expect(scroller).not.toBeNull();
+    Object.defineProperty(scroller!, "scrollHeight", { configurable: true, value: 1000 });
+    Object.defineProperty(scroller!, "clientHeight", { configurable: true, value: 400 });
+    scroller!.scrollTop = 100;
+
+    fireEvent.wheel(scroller!);
+    fireEvent.scroll(scroller!);
+
+    const jump = await screen.findByRole("button", { name: "Jump to latest" });
+    fireEvent.click(jump);
+    await waitFor(() => expect(document.activeElement).toBe(scroller));
+  });
+
   it("shows a steered bubble while the run is still streaming", async () => {
     const { streams } = harness();
     render(<ChatDock pathname="/projects" />);

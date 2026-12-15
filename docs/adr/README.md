@@ -109,6 +109,7 @@ the next number; superseded ones get a Status update, never deletion.
 | 0102 | Advertise three meta tools to coding agents, not the catalog | accepted |
 | 0104 | Composable app surfaces and the Customer Support desk | accepted |
 | 0105 | Shared settings workspace and support configuration | accepted |
+| 0106 | Workmate briefings on A2UI, a safer agent renderer, and the interface refresh | accepted |
 
 Gaps in numbering are intentional placeholders for decisions not yet
 written down, if you made one of those calls, write the ADR.

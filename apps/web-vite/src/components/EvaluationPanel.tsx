@@ -463,7 +463,7 @@ function EvaluationHistory({
                 </p>
               </div>
               <ul className="evaluation-history__marks" aria-label={`Recent runs for ${title}`}>
-                {[...recent].reverse().map((run, index) => (
+                {recent.toReversed().map((run, index) => (
                   <li key={`${run.createdAt}-${index}`} className="evaluation-history__mark-item">
                     <span
                       className={`evaluation-history__mark evaluation-history__mark--${run.status === "passed" ? "pass" : "fail"}`}

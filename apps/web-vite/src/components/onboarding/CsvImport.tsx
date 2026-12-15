@@ -794,7 +794,7 @@ export function CsvImportPanel({
               event.currentTarget.value = "";
             }}
           />
-          <span style={{ color: muted, fontSize: 10.5 }}>
+              <span style={{ color: muted, fontSize: 11 }}>
             Nothing is uploaded until you press import. Files stay in your browser until then.
           </span>
         </div>
@@ -896,7 +896,7 @@ export function CsvImportPanel({
             <div key={field} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
               <label htmlFor={`map-${field}`} style={{ display: "flex", width: 200, alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600 }}>
                 {labelFor(field)}
-                <span style={{ color: missing ? "#9d4438" : gold, fontSize: 9.5, fontWeight: 750, letterSpacing: ".08em", textTransform: "uppercase" }}>
+              <span style={{ color: missing ? "#9d4438" : gold, fontSize: 11, fontWeight: 750, letterSpacing: ".08em", textTransform: "uppercase" }}>
                   {isRequired ? "required" : "optional"}
                 </span>
               </label>

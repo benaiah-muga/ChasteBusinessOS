@@ -117,6 +117,14 @@ function eventBody(event: TrajectoryEvent): ReactNode {
       </>
     );
   }
+  if (event.role === "surface") {
+    const surface = content?.surface;
+    const surfaceRecord = surface !== null && typeof surface === "object" && !Array.isArray(surface)
+      ? surface as Record<string, unknown>
+      : null;
+    const title = typeof surfaceRecord?.title === "string" ? surfaceRecord.title : "Briefing";
+    return <span className="session-tool-name">surface · {title}</span>;
+  }
   return <pre className="session-event-raw">{jsonText(event.content)}</pre>;
 }
 

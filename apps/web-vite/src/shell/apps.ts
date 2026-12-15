@@ -114,8 +114,8 @@ export function appTabForPath(
   pathname: string,
 ): WorkspaceAppTab {
   return (
-    [...app.tabs]
-      .sort((left, right) => right.href.length - left.href.length)
+    app.tabs
+      .toSorted((left, right) => right.href.length - left.href.length)
       .find((tab) => isAppTabActive(tab, pathname)) ?? app.tabs[0]!
   );
 }

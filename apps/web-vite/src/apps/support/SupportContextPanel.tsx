@@ -151,9 +151,7 @@ export function SupportContextPanel({
 
   async function suggestCategory() {
     const text =
-      [...messages]
-        .reverse()
-        .find((message) => message.senderType === "customer")?.body ??
+      messages.findLast((message) => message.senderType === "customer")?.body ??
       conversation.subject;
     if (!text || !desk.organizationId) return;
     setSuggesting(true);

@@ -11,66 +11,6 @@ import {
 } from "../api/marketing";
 import "./MarketingPage.css";
 
-const styles = `
-.mk-page { width: min(100% - 48px, 1320px); margin: 0 auto; padding: clamp(30px, 5vw, 56px) 0 68px; color: #354137; }
-.mk-header { margin-bottom: 20px; }
-.mk-eyebrow { margin: 0 0 7px; color: #8b6a22; font-size: 9px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
-.mk-header h1 { margin: 0 0 8px; color: #171613; font-family: Georgia, "Times New Roman", serif; font-size: clamp(32px, 4vw, 44px); font-weight: 500; letter-spacing: -.045em; }
-.mk-header p:last-child { margin: 0; max-width: 620px; color: #777970; font-size: 12px; line-height: 1.6; }
-.mk-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; border: 1px solid; border-radius: 8px; padding: 10px 13px; font-size: 11px; }
-.mk-notice-success { border-color: #cfdfce; background: #f1f7ef; color: #4f6b52; }
-.mk-notice-pending { border-color: #ead6a8; background: #faf4e6; color: #7d5e1a; }
-.mk-notice-error { border-color: #ecc6bd; background: #fbf0ed; color: #9d4438; }
-.mk-notice button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 10px; opacity: .75; }
-.mk-error { border-color: #ecc6bd; border-radius: 9px; padding: 16px; background: #fbf0ed; color: #9d4438; }
-.mk-error h2 { margin: 0 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 500; }
-.mk-error p { margin: 0 0 11px; font-size: 11px; line-height: 1.6; }
-.mk-disabled { border: 1px solid #e5dccb; border-radius: 12px; padding: 22px; background: #fffdf8; }
-.mk-disabled h2 { margin: 0 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; }
-.mk-disabled p { margin: 0; color: #777970; font-size: 11px; line-height: 1.6; }
-.mk-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 13px; }
-.mk-panel { min-width: 0; border: 1px solid #e5dccb; border-radius: 10px; padding: 15px; background: #fffdf8; box-shadow: 0 6px 19px rgb(44 40 29 / 3%); }
-.mk-panel h2 { margin: 0 0 12px; color: #38443a; font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 500; }
-.mk-form { display: grid; gap: 8px; margin: 0 -15px 13px; border-top: 1px solid #eee7da; border-bottom: 1px solid #eee7da; padding: 12px 15px; }
-.mk-form-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.mk-form label { display: grid; min-width: 0; flex: 1; gap: 5px; color: #72756c; font-size: 9px; font-weight: 650; }
-.mk-form input, .mk-form select, .mk-form textarea { width: 100%; min-width: 0; min-height: 34px; border: 1px solid #ddd4c4; border-radius: 6px; padding: 6px 8px; background: #fffdf8; color: #35312a; font: inherit; font-size: 11px; }
-.mk-form textarea { min-height: 84px; resize: vertical; }
-.mk-form button, .mk-campaign button, .mk-error button { min-height: 33px; border: 1px solid #ddd4c4; border-radius: 6px; padding: 0 11px; background: #fffdf8; color: #596157; cursor: pointer; font: inherit; font-size: 10px; font-weight: 650; }
-.mk-form button:disabled, .mk-campaign button:disabled, .mk-error button:disabled { cursor: wait; opacity: .55; }
-.mk-form button:not(:disabled):hover, .mk-campaign button:not(:disabled):hover, .mk-error button:not(:disabled):hover { border-color: #c7b780; background: #faf7ed; }
-.mk-form-hint { margin: 0; color: #85877d; font-size: 9px; line-height: 1.55; }
-.mk-list { margin: 0; padding: 0; list-style: none; }
-.mk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #eee7da; padding: 9px 2px; font-size: 11px; }
-.mk-row:first-child { border-top: 0; }
-.mk-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.mk-row-meta { flex: 0 0 auto; color: #8b8c83; font-size: 9px; white-space: nowrap; }
-.mk-badge { display: inline-block; border-radius: 99px; padding: 2px 7px; background: #f0efe7; color: #75776d; font-size: 8px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.mk-badge-queued { background: #e6f0e5; color: #456b47; }
-.mk-badge-draft { background: #f7efd9; color: #8a6f34; }
-.mk-campaign { display: grid; gap: 6px; border-top: 1px solid #eee7da; padding: 11px 2px; }
-.mk-campaign:first-child { border-top: 0; }
-.mk-campaign-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 11px; }
-.mk-campaign-head strong { font-size: 11px; }
-.mk-campaign-meta { color: #8b8c83; font-size: 9px; }
-.mk-campaign-preview { margin: 0; color: #6d7269; font-size: 10px; line-height: 1.55; overflow-wrap: anywhere; }
-.mk-campaign-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.mk-result { margin: 0; border-radius: 6px; padding: 7px 9px; background: #f6f5f0; color: #5c625a; font-size: 9px; line-height: 1.6; }
-.mk-result-unconfirmed { background: #fbf5e5; color: #7c6036; }
-.mk-honest { display: grid; gap: 3px; margin: 0 0 12px; border: 1px solid #e5dccb; border-radius: 8px; padding: 10px 12px; background: #f7f2e8; color: #6f736a; font-size: 10px; line-height: 1.6; }
-.mk-honest strong { color: #465347; }
-.mk-send-status { font-weight: 700; }
-.mk-send-delivered { color: #456b47; }
-.mk-send-queued { color: #8a6f34; }
-.mk-send-failed { color: #a04a3a; }
-.mk-empty { padding: 15px 4px; color: #92938a; font-size: 10px; line-height: 1.6; text-align: center; }
-.mk-empty span { display: block; margin-bottom: 5px; font-size: 15px; }
-.mk-wait { color: #777970; font-size: 11px; }
-.mk-log { margin-top: 13px; }
-@media (max-width: 900px) { .mk-grid { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .mk-page { width: min(100% - 28px, 1320px); padding-top: 27px; } }
-`;
-
 const EmptyCampaignForm = { segmentId: "", name: "", subject: "", body: "" };
 const PersistedCampaignFormSchema = z.object({
   campaignForm: z.object({
@@ -81,8 +21,6 @@ const PersistedCampaignFormSchema = z.object({
   }).strict(),
   unresolved: z.boolean(),
 }).strict();
-
-const styleTag = <style>{styles}</style>;
 
 type SendResult = { recipients: number; skippedOptOut: number; skippedNoAddress: number; alreadySent: number };
 type CampaignAnalytics = { campaignName: string; sentCount: number; queuedAt: string | null };
@@ -416,12 +354,11 @@ export function MarketingPage({ baseCurrency = null, actorId = null, organizatio
   }
 
   if (loadedScopeIdentity !== campaignScopeIdentity || moduleState.status === "loading") {
-    return <main className="mk-page">{styleTag}<p className="mk-wait" role="status">Checking whether marketing is available…</p></main>;
+    return <main className="mk-page"><p className="mk-wait" role="status">Checking whether marketing is available…</p></main>;
   }
   if (moduleState.status === "failed") {
     return (
       <main className="mk-page">
-        {styleTag}
         <header className="mk-header"><p className="mk-eyebrow">Workspace settings unavailable</p><h1>Could not check marketing availability</h1></header>
         <section className="mk-error" role="alert"><h2>Marketing is unavailable</h2><p>{moduleState.message}</p><button type="button" onClick={() => void loadModules()}>Try again</button></section>
       </main>
@@ -430,7 +367,6 @@ export function MarketingPage({ baseCurrency = null, actorId = null, organizatio
   if (!moduleState.enabled) {
     return (
       <main className="mk-page">
-        {styleTag}
         <header className="mk-header"><p className="mk-eyebrow">Workspace</p><h1>Marketing</h1></header>
         <section className="mk-disabled">
           <h2>Marketing is disabled</h2>
@@ -448,7 +384,6 @@ export function MarketingPage({ baseCurrency = null, actorId = null, organizatio
 
   return (
     <main className="mk-page">
-      {styleTag}
       <header className="mk-header">
         <p className="mk-eyebrow">Workspace</p>
         <h1>Marketing</h1>

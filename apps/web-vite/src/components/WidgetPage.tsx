@@ -219,7 +219,10 @@ export function WidgetPage({ pathname }: { pathname: string }) {
                   value={text}
                   onChange={(event) => setText(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter") void send();
+                    if (event.key === "Enter" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
+                      event.preventDefault();
+                      void send();
+                    }
                   }}
                 />
               </label>

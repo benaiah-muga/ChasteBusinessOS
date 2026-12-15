@@ -177,6 +177,7 @@ export function SupportQueue() {
         return;
       }
       if (event.key === "Enter" && visible.length > 0 && !selectedId) {
+        if (event.isComposing || event.keyCode === 229) return;
         event.preventDefault();
         selectConversation(visible[0]!.id);
       }

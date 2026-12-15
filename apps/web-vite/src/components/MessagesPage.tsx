@@ -1323,14 +1323,6 @@ export function MessagesPage({ actorId = null, organizationId = null }: { actorI
   }, [activeId, draft, me]);
 
   useEffect(() => {
-    const textarea = composerRef.current;
-    if (!textarea) return;
-    textarea.style.height = "0px";
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 176)}px`;
-    textarea.style.overflowY = textarea.scrollHeight > 176 ? "auto" : "hidden";
-  }, [draft, activeId]);
-
-  useEffect(() => {
     if (!activeId) return;
     const timer = window.setTimeout(() => {
       void reportConversationPresence(activeId, draft.trim().length > 0).catch(() => undefined);
@@ -2469,6 +2461,7 @@ export function MessagesPage({ actorId = null, organizationId = null }: { actorI
                       if (query != null) setMentionIndex(0);
                     }}
                     onKeyDown={(event: KeyboardEvent<HTMLTextAreaElement>) => {
+                      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
                       if (mentionQuery != null && mentionCandidates.length > 0) {
                         const chosen = mentionCandidates[mentionIndex];
                         if (event.key === "ArrowDown") { event.preventDefault(); setMentionIndex((i) => Math.min(i + 1, mentionCandidates.length - 1)); return; }

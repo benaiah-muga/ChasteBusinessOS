@@ -11,6 +11,27 @@ The full v1 changelog is preserved at the bottom of this file.
 
 ## [Unreleased]
 
+### Added
+
+- Workmate can now compose compact A2UI v1.0 briefing surfaces in the conversation through a built-in `show_surface` tool. The Go API validates a closed catalog of layout, text, card, and button components, then emits standard A2UI messages. The browser validates and processes them with `@a2ui/web_core` and draws them with native Chaste components. Buttons send follow-up messages to Workmate and never execute capabilities. Surfaces stream, persist in the session trajectory, and reappear when a session is resumed.
+- Agent-authored surfaces are rendered through a restricted Chaste catalog: model text is plain or simple markdown, with no rendered HTML, clickable links, images, form fields, data bindings, or function calls. They cannot mint another authority path or represent an approval; the governed proposal card remains the only approval surface.
+- Workmate follows streaming output only while the reader is at the bottom, and offers a jump-to-latest control after scrolling up. Sending a message, answering a clarification, or pressing a briefing button returns the conversation to the latest point. This replaces unconditional scroll-to-bottom behavior on the conversation page and dock.
+- Local variable fonts for Inter, Newsreader, and JetBrains Mono now ship with the web client, with Newsreader reserved for public and welcome moments, and the typography sweep lifts small operator labels across module stylesheets.
+
+### Changed
+
+- The product shell, auth screens, Dashboard, Inbox, Workmate, and UI primitives use refreshed spacing, radii, shadows, and focus treatment while preserving the ink, paper, and burnished gold brand from ADR 0091. The shared type scale and local fonts apply across module stylesheets.
+- Workmate has a new brief-ledger conversation design: a scannable activity trail, larger prose, clarified status and session controls, a modern composer, and a right-hand session column.
+- The Workmate welcome state now offers a visual cash briefing starter and a `/briefing` command. The composer uses CSS `field-sizing` instead of JavaScript scrollHeight resizing, and Enter-to-submit handlers across Workmate, Messages, support, documents, inventory, purchasing, POS, the widget, and saved views now respect IME composition.
+- The A2UI work is recorded in ADR 0106. The UI SDK was evaluated and deferred: Chaste already owns its accessible primitive layer and its highest-value agent actions must stay on the server-governed capability path.
+
+### Fixed
+
+- Enter-to-submit handlers no longer send messages while an IME is composing text, including Safari's `keyCode` 229 confirmation path.
+- The Workmate and Messages composers no longer recalculate field heights in JavaScript on every keystroke; in browsers without `field-sizing: content` the field keeps a fixed height and scrolls its content.
+- The Proposals, Marketing, and Documents editor pages no longer inherit stale inline style copies that shadowed their refreshed stylesheets, and the last sub-11px labels in module and onboarding surfaces now meet the shared minimum type scale.
+- Visual briefing requests, including the Workmate cash starter and the `/briefing` command, keep their specific cash, receivables, and payables reads instead of taking the daily brief shortcut.
+
 ## [0.6.2] - 2026-11-01
 
 ### Changed

@@ -74,4 +74,4 @@
   .purchasing-run-lines { min-width: 40rem; }
 }
 .payment-run-section-heading h2 { font-size: 19px; font-weight: 650; letter-spacing: -.035em; }
-.payment-run-section-heading p { max-width: 680px; color: var(--ink-400); font-size: 11.5px; }
+.payment-run-section-heading p { max-width: 680px; color: var(--ink-400); font-size: 13px; }

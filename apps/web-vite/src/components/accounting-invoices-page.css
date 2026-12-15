@@ -25,7 +25,7 @@
 .accounting-invoices-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line, #ded9ce); border-radius: 1rem; background: var(--surface, #fffdf8); box-shadow: 0 6px 19px rgb(44 40 29 / 3%); }
 .accounting-invoices-summary div { display: grid; gap: .18rem; border-right: 1px solid #eee7da; padding: .9rem 1.1rem; }
 .accounting-invoices-summary div:last-child { border-right: 0; }
-.accounting-invoices-summary span { color: var(--muted, #746f66); font-size: .68rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.accounting-invoices-summary span { color: var(--muted, #746f66); font-size: .7rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
 .accounting-invoices-summary strong { color: #25231f; font-size: 1.28rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .accounting-invoices-summary .is-warning strong { color: #8a5c17; }
 .accounting-invoices-table-card { overflow: hidden; border: 1px solid var(--line, #ded9ce); border-radius: 1rem; background: var(--surface, #fffdf8); }
@@ -36,7 +36,7 @@
 .accounting-invoices-table-scroll { overflow-x: auto; }
 .accounting-invoices-table { width: 100%; border-collapse: collapse; font-size: .8rem; text-align: left; }
 .accounting-invoices-table th, .accounting-invoices-table td { padding: .72rem .85rem; border-bottom: 1px solid #eee7da; white-space: nowrap; }
-.accounting-invoices-table thead th { background: #faf7f0; color: #7b7569; font-size: .65rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.accounting-invoices-table thead th { background: #faf7f0; color: #7b7569; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .accounting-invoices-table tbody tr:hover { background: #fdfaf3; }
 .accounting-invoices-table tbody tr:last-child th, .accounting-invoices-table tbody tr:last-child td { border-bottom: 0; }
 .accounting-invoices-table tbody th { font-weight: 750; }

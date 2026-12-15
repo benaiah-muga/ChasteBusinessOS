@@ -115,6 +115,18 @@ describe("ChatPage", () => {
     expect(screen.getByText(/this session: in 10/)).not.toBeNull();
   });
 
+  it("does not submit the Enter that confirms an IME composition", async () => {
+    const { streams } = harness();
+    render(<ChatPage />);
+    fireEvent.change(textarea(), { target: { value: "こんにちは" } });
+    fireEvent(textarea(), new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, isComposing: true }));
+    expect(streams).toHaveLength(0);
+
+    fireEvent(textarea(), new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await waitFor(() => expect(streams).toHaveLength(1));
+    await completeTurn(streams[0]!, "Hello.");
+  });
+
   it("continues a previous conversation from the session query parameter", async () => {
     const sessionID = "00000000-0000-4000-8000-000000000077";
     const at = "2026-10-20T09:00:00.000Z";
@@ -303,6 +315,50 @@ describe("ChatPage", () => {
     // A record reaches the transcript without turning into an approval.
     expect(within(region).queryByRole("button")).toBeNull();
     await completeTurn(streams[0]!, "CEM-1 is below its reorder point.");
+  });
+
+  it("renders an A2UI briefing surface and turns its button into a follow-up message", async () => {
+    const { requests, streams } = harness();
+    render(<ChatPage />);
+    sendMessage("Give me a cash briefing.");
+    await waitFor(() => expect(streams).toHaveLength(1));
+    streams[0]!.push(
+      '{"type":"surface","surface":{"title":"Cash brief","messages":[' +
+        '{"version":"1.0","createSurface":{"surfaceId":"workmate-call-1","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},' +
+        '{"version":"1.0","updateComponents":{"surfaceId":"workmate-call-1","components":[' +
+          '{"id":"root","component":"Column","children":["summary","review"]},' +
+          '{"id":"summary","component":"Card","child":"summary_col"},' +
+          '{"id":"summary_col","component":"Column","children":["summary_text"]},' +
+          '{"id":"summary_text","component":"Text","text":"Cash is **$1.2M**.","variant":"body"},' +
+          '{"id":"review","component":"Button","child":"review_label","variant":"primary","action":{"event":{"name":"Explain the cash shift"}}},' +
+          '{"id":"review_label","component":"Text","text":"Explain the shift"}' +
+        ']}}]}}\n',
+    );
+    const surface = await screen.findByRole("region", { name: "Briefing: Cash brief" });
+    expect(within(surface).getByText("$1.2M")).not.toBeNull();
+    await completeTurn(streams[0]!, "Here is the cash brief.");
+
+    fireEvent.click(within(surface).getByRole("button", { name: "Explain the shift" }));
+    await waitFor(() => expect(requests).toHaveLength(2));
+    expect(requests[1]!.body.message).toBe("Explain the cash shift");
+    await completeTurn(streams[1]!, "The shift came from two late invoices.");
+  });
+
+  it("degrades an invalid A2UI surface without breaking the reply", async () => {
+    const { streams } = harness();
+    render(<ChatPage />);
+    sendMessage("Give me a broken briefing.");
+    await waitFor(() => expect(streams).toHaveLength(1));
+    streams[0]!.push(
+      '{"type":"surface","surface":{"title":"Broken","messages":[' +
+        '{"version":"1.0","createSurface":{"surfaceId":"broken-1","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},' +
+        '{"version":"1.0","updateComponents":{"surfaceId":"broken-1","components":[{"id":"root","component":"Column","children":["missing"]}]}}' +
+      ']}}\n',
+    );
+    await completeTurn(streams[0]!, "The reply still arrived.");
+
+    expect(await screen.findByText(/This briefing could not be displayed/)).not.toBeNull();
+    expect(screen.getByText("The reply still arrived.")).not.toBeNull();
   });
 
   it("explains context compaction and offers a copy action on the reply", async () => {

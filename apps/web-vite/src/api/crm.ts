@@ -718,7 +718,7 @@ function sameProfileIds(leftIds: string[], rightIds: string[]): boolean {
 
 function sameProfileSnapshots(left: CrmCustomerProfileSnapshot[], right: CrmCustomerProfileSnapshot[]): boolean {
   if (!sameProfileSnapshotIds(left, right)) return false;
-  const canonical = (profiles: CrmCustomerProfileSnapshot[]) => canonicalCrmTaskJSON([...profiles].sort((a, b) => a.customerId.localeCompare(b.customerId)));
+  const canonical = (profiles: CrmCustomerProfileSnapshot[]) => canonicalCrmTaskJSON(profiles.toSorted((a, b) => a.customerId.localeCompare(b.customerId)));
   return canonical(left) === canonical(right);
 }
 const CrmDealCreateMutationSchema = z.object({

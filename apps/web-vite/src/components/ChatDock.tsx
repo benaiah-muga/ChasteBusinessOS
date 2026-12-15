@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Maximize2, X } from "lucide-react";
+import { ArrowDown, Maximize2, X } from "lucide-react";
 import { chatStore, useChat } from "../chat-store";
 import { navigate } from "../navigation";
 import { ChatComposer, MessageList, formatTokens, formatToolName, useAutoScroll } from "./ChatTranscript";
@@ -15,7 +15,7 @@ export function ChatDock({ pathname, organizationId = null, actorId = null }: { 
   const { messages, busy, creator, queue, step, lastTool, sessionUsage } = useChat();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
-  const scrollRef = useAutoScroll(messages);
+  const { ref: scrollContainerRef, scrollRef, atBottom, onScroll, scrollToBottom } = useAutoScroll(messages);
 
   useEffect(() => {
     if (!open || !organizationId || !actorId) return;
@@ -52,6 +52,12 @@ export function ChatDock({ pathname, organizationId = null, actorId = null }: { 
     if (!text) return;
     setInput("");
     void chatStore.send(text);
+    scrollToBottom();
+  }
+
+  function jumpToLatest() {
+    scrollToBottom();
+    requestAnimationFrame(() => scrollRef.current?.focus({ preventScroll: true }));
   }
 
   return (
@@ -103,8 +109,26 @@ export function ChatDock({ pathname, organizationId = null, actorId = null }: { 
             </button>
           </header>
 
-          <div ref={scrollRef} className="chat-dock-scroll">
-            <MessageList messages={messages} busy={busy} compact organizationId={organizationId} />
+          <div
+            ref={scrollContainerRef}
+            className="chat-dock-scroll"
+            role="region"
+            aria-label="Conversation transcript"
+            tabIndex={-1}
+            onScroll={onScroll}
+          >
+            <MessageList
+              messages={messages}
+              busy={busy}
+              compact
+              organizationId={organizationId}
+              onFollowLatest={scrollToBottom}
+            />
+            {!atBottom && (
+              <button type="button" className="chat-jump-latest" onClick={jumpToLatest}>
+                <ArrowDown size={14} aria-hidden="true" /> Jump to latest
+              </button>
+            )}
           </div>
 
           {busy && (

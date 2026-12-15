@@ -38,6 +38,34 @@ export const ChatCardSchema = z.object({
 export type ChatCardKind = z.infer<typeof ChatCardKindSchema>;
 export type ChatCard = z.infer<typeof ChatCardSchema>;
 
+const A2uiCreateSurfaceSchema = z.object({
+  surfaceId: z.string().min(1).max(120),
+  catalogId: z.string().min(1).max(200).optional(),
+  sendDataModel: z.boolean().optional(),
+}).strict();
+
+const A2uiUpdateComponentsSchema = z.object({
+  surfaceId: z.string().min(1).max(120),
+  components: z.array(z.record(z.string(), z.unknown())).min(1).max(48),
+}).strict();
+
+const A2uiMessageSchema = z.object({
+  version: z.literal("1.0"),
+  createSurface: A2uiCreateSurfaceSchema.optional(),
+  updateComponents: A2uiUpdateComponentsSchema.optional(),
+}).strict().refine(
+  (message) => Number(message.createSurface !== undefined) + Number(message.updateComponents !== undefined) === 1,
+  "An A2UI message must contain exactly one action",
+);
+
+/** A server-validated A2UI surface shown in the Workmate transcript. */
+export const ChatSurfaceSchema = z.object({
+  title: z.string().min(1).max(160),
+  messages: z.array(A2uiMessageSchema).min(1).max(4),
+}).strict();
+
+export type ChatSurface = z.infer<typeof ChatSurfaceSchema>;
+
 const ToolResultFrameSchema = z.object({
   type: z.literal("tool_result"),
   name: z.string(),
@@ -75,12 +103,17 @@ const StoppedFrameSchema = z.object({
   sessionId: z.string().optional(),
 });
 const ErrorFrameSchema = z.object({ type: z.literal("error"), error: z.string() });
+const SurfaceFrameSchema = z.object({
+  type: z.literal("surface"),
+  surface: ChatSurfaceSchema,
+});
 
 const FrameSchema = z.discriminatedUnion("type", [
   DeltaFrameSchema,
   StepFrameSchema,
   ToolFrameSchema,
   ToolResultFrameSchema,
+  SurfaceFrameSchema,
   CompactionFrameSchema,
   AskFrameSchema,
   DoneFrameSchema,
@@ -93,6 +126,7 @@ export type ChatEvent =
   | { type: "step"; step: number; maxSteps: number }
   | { type: "tool"; name: string }
   | { type: "tool_result"; name: string; ok: boolean; pendingApproval: boolean; approvalId: string | null; approvalRationale: string | null; error: string | null; card: ChatCard | null }
+  | { type: "surface"; surface: ChatSurface }
   | { type: "compaction"; compactedToMessages: number }
   | { type: "ask"; id: string; question: string; options: string[]; allowOther: boolean }
   | { type: "done"; sessionId: string | null; reply: string; turnUsage: ChatUsage | null; sessionUsage: ChatUsage | null }
@@ -118,6 +152,8 @@ function toChatEvent(frame: z.infer<typeof FrameSchema>): ChatEvent | null {
         error: frame.error ?? null,
         card: frame.card ?? null,
       };
+    case "surface":
+      return { type: "surface", surface: frame.surface };
     case "compaction":
       return { type: "compaction", compactedToMessages: frame.compactedToMessages };
     case "ask":

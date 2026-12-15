@@ -135,7 +135,7 @@ export function InventoryCycleCountPanel({ items, locations, counts, onChanged, 
           {!countAllItems && <div className="inventory-cycle-count-picker">
             <label>Scan an item or search by name / SKU
               <span className="inventory-cycle-count-scan">
-                <input value={barcode} onChange={(event) => setBarcode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void addBarcode(); } }} placeholder="Scan barcode" aria-label="Scan a barcode into the count" />
+                <input value={barcode} onChange={(event) => setBarcode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void addBarcode(); } }} placeholder="Scan barcode" aria-label="Scan a barcode into the count" />
                 <button type="button" disabled={busy || barcode.trim().length < 3} onClick={() => void addBarcode()}>Add scan</button>
               </span>
             </label>

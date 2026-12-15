@@ -259,11 +259,11 @@ export const styles = {
     display: "block",
     marginTop: 3,
     color: "#a9a39b",
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: ".13em",
     textTransform: "uppercase",
   } satisfies CSSProperties,
-  secure: { display: "flex", alignItems: "center", gap: 10, color: "#a9a39b", fontSize: 9, letterSpacing: ".16em", textTransform: "uppercase" } satisfies CSSProperties,
+  secure: { display: "flex", alignItems: "center", gap: 10, color: "#a9a39b", fontSize: 11, letterSpacing: ".16em", textTransform: "uppercase" } satisfies CSSProperties,
   avatar: {
     display: "grid",
     width: 32,
@@ -300,7 +300,7 @@ export const styles = {
   title: { margin: "0 0 6px", fontFamily: serif, fontSize: 27, fontWeight: 500, letterSpacing: "-.03em", lineHeight: 1.2 } satisfies CSSProperties,
   lede: { margin: 0, color: muted, fontSize: 13, lineHeight: 1.7 } satisfies CSSProperties,
   note: { margin: 0, color: muted, fontSize: 11, lineHeight: 1.6 } satisfies CSSProperties,
-  eyebrow: { margin: 0, color: gold, fontSize: 9, fontWeight: 750, letterSpacing: ".16em", textTransform: "uppercase" } satisfies CSSProperties,
+  eyebrow: { margin: 0, color: gold, fontSize: 11, fontWeight: 750, letterSpacing: ".16em", textTransform: "uppercase" } satisfies CSSProperties,
   stack: { display: "grid", gap: 16 } satisfies CSSProperties,
   stackTight: { display: "grid", gap: 8 } satisfies CSSProperties,
   row: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 } satisfies CSSProperties,
@@ -322,7 +322,7 @@ export const styles = {
   } satisfies CSSProperties,
   link: { color: gold, fontWeight: 600, textUnderlineOffset: 3 } satisfies CSSProperties,
   table: { width: "100%", borderCollapse: "collapse", fontSize: 12.5 } satisfies CSSProperties,
-  tableHead: { background: "#f1efe7", color: muted, fontSize: 10, letterSpacing: ".08em", textTransform: "uppercase" } satisfies CSSProperties,
+  tableHead: { background: "#f1efe7", color: muted, fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase" } satisfies CSSProperties,
   tableCell: { padding: "8px 10px", borderTop: "1px solid #eceae4", textAlign: "left", verticalAlign: "top" } satisfies CSSProperties,
   chip: {
     display: "inline-flex",
@@ -489,7 +489,7 @@ export function StepRail({ steps, current }: { steps: RailStep[]; current: numbe
                   borderRadius: "50%",
                   background: active ? "#c19a32" : done ? "rgb(200 168 102 / 22%)" : "#e4e1d7",
                   color: active ? "#211f1b" : done ? "#7d6428" : muted,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: 700,
                 }}
               >
@@ -615,7 +615,7 @@ export function ChoiceCard({
           </span>
         ))}
       </span>
-      <span style={{ color: gold, fontSize: 10, fontWeight: 750, letterSpacing: ".1em", textTransform: "uppercase" }}>{meta}</span>
+            <span style={{ color: gold, fontSize: 11, fontWeight: 750, letterSpacing: ".1em", textTransform: "uppercase" }}>{meta}</span>
     </button>
   );
 }

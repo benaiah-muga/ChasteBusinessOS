@@ -3,6 +3,7 @@ package httpapi
 import (
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/benaiah-muga/ChasteBusinessOS/apps/api/internal/capability"
 )
@@ -94,8 +95,26 @@ func isChatBriefRequest(message string) bool {
 	if containsAny(lower, "notification", "notifications") && containsAny(lower, "mark", "read", "unread") {
 		return false
 	}
-	for _, keyword := range []string{"brief", "attention", "changed", "change since", "recommend", "priority", "needs me", "what happened today", "what happened since", "what should i do", "catch me up", "status update"} {
+	if containsChatWord(lower, "brief") {
+		return true
+	}
+	for _, keyword := range []string{"attention", "changed", "change since", "recommend", "priority", "needs me", "what happened today", "what happened since", "what should i do", "catch me up", "status update", "daily briefing"} {
 		if strings.Contains(lower, keyword) {
+			return true
+		}
+	}
+	return false
+}
+
+// A visual briefing is the product's A2UI surface wording, not a request for
+// the daily brief shortcut. Only the standalone word "brief" keeps that intent;
+// "daily briefing" is matched explicitly, and other uses of "briefing" stay on
+// the specific-read path.
+func containsChatWord(text, word string) bool {
+	for _, field := range strings.FieldsFunc(text, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+	}) {
+		if field == word {
 			return true
 		}
 	}

@@ -7,7 +7,7 @@
   margin: 0 auto;
   padding: 20px clamp(12px, 2.5vw, 26px) 36px;
   color: #35312a;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -50,14 +50,14 @@
   max-width: 46rem;
   margin: 0;
   color: #625d53;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.6;
 }
 
 .purchasing-eyebrow {
   margin: 0 0 6px;
   color: #8b6a22;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: .15em;
   text-transform: uppercase;
@@ -72,7 +72,7 @@
   padding: 0 11px;
   background: #fffdf8;
   color: #171613;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
@@ -103,7 +103,7 @@
   background: transparent;
   color: #625d53;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
   transition: border-color 120ms ease, color 120ms ease;
@@ -125,7 +125,7 @@
   padding: 1px 6px;
   background: #f3f2ec;
   color: #625d53;
-  font-size: 9px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -153,7 +153,7 @@
   padding: 0 10px;
   background: #f7f2e8;
   color: #26231e;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 650;
   text-decoration: none;
   transition: background 120ms ease, border-color 120ms ease;
@@ -175,7 +175,7 @@
   border: 1px solid #ddd4c4;
   border-radius: 8px;
   padding: 9px 12px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.55;
 }
 
@@ -206,7 +206,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 650;
   transition: background 120ms ease;
 }
@@ -247,14 +247,14 @@
 .purchasing-card-hint {
   margin: 0 0 11px;
   color: #756f63;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
 .purchasing-card-foot {
   margin: 9px 0 0;
   color: #756f63;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -268,7 +268,7 @@
   padding: 2px 8px;
   background: #f7f2e8;
   color: #625d53;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: capitalize;
@@ -328,7 +328,7 @@
 
 .purchasing-metric span {
   color: #756f63;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -345,7 +345,7 @@
 
 .purchasing-metric small {
   color: #716b5f;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .purchasing-metric.is-warn strong {
@@ -402,7 +402,7 @@
   display: block;
   min-width: 0;
   color: #26231e;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -410,13 +410,13 @@
 .purchasing-list-meta {
   display: block;
   color: #756f63;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .purchasing-list-amount {
   flex: 0 0 auto;
   color: #26231e;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -429,7 +429,7 @@
   border-radius: 8px;
   padding: 9px;
   background: #f7f2e8;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .purchasing-detail-line {
@@ -459,7 +459,7 @@
   width: 100%;
   border-collapse: collapse;
   color: #35312a;
-  font-size: 10px;
+  font-size: 12px;
   text-align: left;
 }
 
@@ -481,7 +481,7 @@
 
 .purchasing-table thead th {
   color: #756f63;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .05em;
   text-transform: uppercase;
@@ -570,7 +570,7 @@
   gap: 4px;
   min-width: 0;
   color: #625d53;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -594,7 +594,7 @@
   padding: 0 9px;
   background: #fffdf8;
   color: #35312a;
-  font-size: 11px;
+  font-size: 12.5px;
   transition: border-color 120ms ease, background 120ms ease;
 }
 
@@ -634,7 +634,7 @@
 
 .purchasing-input-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .purchasing-check-list {
@@ -648,7 +648,7 @@
   align-items: center;
   gap: 6px;
   color: #35312a;
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -659,13 +659,13 @@
 .purchasing-inline-error {
   margin: 0;
   color: #85382e;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .purchasing-inline-note {
   margin: 0;
   color: #756f63;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -682,7 +682,7 @@
   background: #ffffff;
   color: #35312a;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
   transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
@@ -737,7 +737,7 @@
 .purchasing-button.is-tiny {
   min-height: 26px;
   padding: 0 8px;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .purchasing-actions {
@@ -773,7 +773,7 @@
 
 .purchasing-aging-total span {
   color: #756f63;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -790,7 +790,7 @@
 
 .purchasing-link {
   color: #171613;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   text-underline-offset: 2px;
 }
@@ -818,7 +818,7 @@
   align-items: center;
   justify-content: center;
   color: #756f63;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .purchasing-empty,
@@ -860,7 +860,7 @@
 
 .purchasing-error-actions a {
   color: #85382e;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -909,7 +909,7 @@
 .purchasing-modal-hint {
   margin: 0;
   color: #625d53;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
 }
 

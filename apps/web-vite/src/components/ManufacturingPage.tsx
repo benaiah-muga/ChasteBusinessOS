@@ -77,7 +77,7 @@ const styles = {
   statSub: { color: "#85847c", fontSize: 11 },
   list: { display: "grid", gap: 0, margin: 0, padding: 0, listStyle: "none" },
   listItem: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, borderTop: "1px solid #eceae4", padding: "9px 0", fontSize: 13 },
-  badge: { display: "inline-block", borderRadius: 99, padding: "2px 8px", fontSize: 10, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase" },
+  badge: { display: "inline-block", borderRadius: 99, padding: "2px 8px", fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase" },
   badgeNeutral: { background: "#eee7da", color: "#57564f" },
   badgeGreen: { background: "#dff0e4", color: "#2f6b45" },
   badgeRed: { background: "#f8e0dc", color: "#9d382c" },

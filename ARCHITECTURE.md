@@ -177,7 +177,7 @@ Model routing (all via NVIDIA NIM unless overridden):
 | DB | PostgreSQL 16 + Drizzle ORM | relational integrity is non-negotiable for accounting; SQL-native migrations |
 | Vectors | pgvector | no extra infra; joins with transactional data; HNSW indexes |
 | Auth | Go-owned, Better Auth-compatible sessions | preserve passwords, sessions, verified identity binding, and active-org behavior; unsupported Better Auth endpoints return 404 or 405 |
-| UI | Existing token-driven theme and in-repo components, ported into Vite in slices | preserve the current brand and accessible controls; keep the component system in-repo |
+| UI | React 19 + Vite with token-driven in-repo primitives and a safe A2UI v1.0 Workmate surface renderer | preserve the brand and accessible controls; let agents compose briefings without gaining another execution path (ADR 0106) |
 | Validation | Versioned API schemas with Go runtime validation and generated TypeScript types | reject contract drift at the HTTP boundary while retaining strict browser types |
 | Jobs | Go worker over the existing PostgreSQL durable queue | preserve `FOR UPDATE SKIP LOCKED` claims, leases, retries, occurrence receipts, and existing rows |
 | Observability | console logging + event ledger in DB | structured Go logs and OpenTelemetry traces are planned, not wired |
@@ -212,6 +212,14 @@ Two capability groups are cross-cutting rather than domain modules:
   decomposes a revenue delta with exact, property-tested contributions, and
   `askYourBusiness` answers from cited extracts and signals, ending in a
   *proposed* governed action rather than executing one.
+
+Workmate can also compose a compact briefing with the built-in `show_surface`
+tool. The server validates a closed A2UI v1.0 catalog (layout, text, cards, and
+prompt buttons), the browser validates and processes the messages with
+`@a2ui/web_core`, and a Chaste renderer draws them. A surface button sends a
+follow-up message, never a capability call. Surfaces are trajectory events, so
+they reappear when the session is resumed. The detailed constraint and the
+deferred evaluation of the UI SDK are in ADR 0106.
 
 Domain rule: `erp-core` is pure functions; capability handlers in Go query
 through org-scoped transactions (`internal/dbx.WithOrgTx`); only humans

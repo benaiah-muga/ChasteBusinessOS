@@ -1,25 +1,15 @@
 /*
- * Shared editorial surface for business pages. The support app and Settings
- * own their own display type and spacing, so they are excluded here.
+ * Shared surface conventions for business pages. Product headings stay in the
+ * UI face; the display serif is reserved for public and welcome moments.
  */
-#main-content main:not(.support-app):not(.settings-page-shell) h1 {
-  font-family: Georgia, "Times New Roman", serif !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.045em !important;
-  line-height: 1.04 !important;
-  text-wrap: balance;
-}
-
+#main-content main:not(.support-app):not(.settings-page-shell) h1,
 #main-content main:not(.support-app):not(.settings-page-shell) h2 {
-  font-family: Georgia, "Times New Roman", serif !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.03em !important;
   text-wrap: balance;
 }
 
 #main-content main:not(.support-app):not(.settings-page-shell) [class$="-eyebrow"] {
   color: var(--gold-700);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -27,9 +17,9 @@
 
 #main-content main .ui-card {
   border-color: var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper-50);
-  box-shadow: 0 7px 22px rgb(48 45 36 / 4%);
+  box-shadow: var(--shadow-soft);
 }
 
 #main-content main:not(.support-app):not(.settings-page-shell) h1,
@@ -53,7 +43,7 @@
 
 #main-content main:not(.support-app):not(.settings-page-shell) [class$="-tabs"] > button,
 #main-content main:not(.support-app):not(.settings-page-shell) [class$="-tabs"] > a {
-  min-height: 34px;
+  min-height: 38px;
   flex: 0 0 auto;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -63,7 +53,7 @@
   color: var(--ink-500);
   cursor: pointer;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
 }

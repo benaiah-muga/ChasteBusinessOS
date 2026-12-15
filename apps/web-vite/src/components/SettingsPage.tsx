@@ -89,10 +89,10 @@ const ui = {
   chip: { minHeight: "30px", border: "1px solid #e5dccb", borderRadius: "99px", padding: "0 11px", background: "#f7f6f0", color: "#5f5a51", cursor: "pointer", font: "inherit", fontSize: "11px", fontWeight: 650 } as CSSProperties,
   chipOn: { borderColor: "#e2c98f", background: "#faf1dc", color: "#7d5e1a" } as CSSProperties,
   listRow: { display: "flex", minHeight: "48px", alignItems: "center", justifyContent: "space-between", gap: "12px", borderTop: "1px solid #eee7da", fontSize: "12px" } as CSSProperties,
-  mono: { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "10.5px" } as CSSProperties,
+  mono: { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "11px" } as CSSProperties,
   muted: { color: MUTED, fontSize: "12px", lineHeight: 1.6 } as CSSProperties,
   empty: { color: "#817b6e", fontSize: "12px" } as CSSProperties,
-  badge: { display: "inline-flex", alignItems: "center", borderRadius: "99px", padding: "3px 8px", background: "#f4efe5", color: "#625d53", fontSize: "9.5px", fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase" } as CSSProperties,
+  badge: { display: "inline-flex", alignItems: "center", borderRadius: "99px", padding: "3px 8px", background: "#f4efe5", color: "#625d53", fontSize: "11px", fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase" } as CSSProperties,
 } as const;
 
 const NOTICE_STYLE: Record<NoticeTone, CSSProperties> = {

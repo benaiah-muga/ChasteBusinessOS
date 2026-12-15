@@ -1,6 +1,8 @@
 :root {
-  --font-sans: Inter, "SF Pro Text", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+  --font-sans: "Inter Variable", Inter, "SF Pro Text", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Newsreader Variable", Newsreader, Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ink-950: #111110;
   --ink-900: #171613;
   --ink-800: #211f1a;
@@ -31,13 +33,15 @@
   --warning-soft: #faf3e3;
   --info: #5c6f7d;
   --info-soft: #eef3f6;
-  --shadow-soft: 0 1px 2px rgb(35 30 20 / 4%), 0 10px 30px -18px rgb(35 30 20 / 22%);
-  --shadow-lift: 0 2px 4px rgb(35 30 20 / 5%), 0 18px 48px -22px rgb(35 30 20 / 32%);
-  --radius-sm: 7px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --shadow-soft: 0 1px 2px rgb(23 22 19 / 3%), 0 12px 32px -22px rgb(23 22 19 / 25%);
+  --shadow-lift: 0 2px 4px rgb(23 22 19 / 4%), 0 22px 54px -26px rgb(23 22 19 / 35%);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --focus-ring: 2px solid var(--gold-700);
   font-family: var(--font-sans);
+  line-height: 1.5;
   color: var(--ink-800);
   background: var(--paper-200);
   font-synthesis: none;
@@ -54,9 +58,11 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
   background:
-    radial-gradient(ellipse at 78% 4%, rgb(193 154 50 / 10%), transparent 34rem),
-    radial-gradient(ellipse at 10% 100%, rgb(193 154 50 / 5%), transparent 32rem),
+    radial-gradient(ellipse at 78% 0%, rgb(193 154 50 / 8%), transparent 32rem),
+    linear-gradient(180deg, #f8f4ec 0%, var(--paper-200) 18rem),
     var(--paper-200);
 }
 
@@ -64,7 +70,7 @@ button, a, input, select, textarea { font: inherit; }
 button { color: inherit; }
 ::selection { background: var(--gold-200); color: var(--ink-900); }
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--gold-600);
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -236,7 +242,7 @@ h1 {
   gap: 16px;
 }
 
-.organization-heading .eyebrow { margin-bottom: 8px; font-size: 10px; }
+.organization-heading .eyebrow { margin-bottom: 8px; font-size: 11px; }
 .organization-heading h2 { margin-bottom: 0; font-size: 16px; letter-spacing: -0.03em; }
 .organization-card p { margin: 0; color: #77766e; font-size: 13px; line-height: 1.6; }
 
@@ -276,6 +282,14 @@ h1 {
   border: 0;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
 .proof-note {
   display: flex;
   gap: 16px;
@@ -290,7 +304,7 @@ h1 {
 
 @media (max-width: 560px) {
   .topbar { height: 66px; padding-inline: 20px; }
-  .environment-tag { padding: 6px 8px; font-size: 9px; }
+  .environment-tag { padding: 6px 8px; font-size: 11px; }
   .content { width: min(100% - 40px, 880px); padding-top: 68px; }
   .lede { margin-bottom: 34px; font-size: 15px; }
   .status-card { grid-template-columns: 1fr; gap: 18px; padding: 21px; }

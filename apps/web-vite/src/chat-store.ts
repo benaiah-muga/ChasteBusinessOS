@@ -3,12 +3,14 @@ import { fetchCreatorEnabled } from "./api/proposals";
 import {
   CHAT_MESSAGE_MAX_UNITS,
   ChatCardSchema,
+  ChatSurfaceSchema,
   ChatStreamError,
   isChatAbortError,
   steerChat,
   streamChat,
   type ChatAttachment,
   type ChatCard,
+  type ChatSurface,
   type ChatUsage,
 } from "./api/chat";
 import { fetchSessionDetail, type TrajectoryEvent } from "./api/sessions";
@@ -45,6 +47,8 @@ export interface ChatMsg {
   proposal?: ChatProposal;
   /** A structured record attached to a tool result, rendered as a record card. */
   card?: ChatCard;
+  /** Validated A2UI briefings composed during this turn. */
+  surfaces?: ChatSurface[];
   /** The option (or free text) the user answered with, once answered. */
   answered?: string;
   /** Token usage for this assistant turn, from the provider's own report. */
@@ -199,14 +203,16 @@ export function transcriptFromEvents(events: TrajectoryEvent[]): ChatMsg[] {
   let card: ChatCard | undefined;
   let proposal: ChatProposal | undefined;
   let ask: AskPayload | undefined;
+  let surfaces: ChatSurface[] = [];
 
   const flushPending = (text: string) => {
-    if (!text.trim() && activity.length === 0 && !card && !proposal && !ask) return;
+    if (!text.trim() && activity.length === 0 && !card && !proposal && !ask && surfaces.length === 0) return;
     messages.push({
       role: "assistant",
       text: text.trim() ? text : "This turn ended before writing a reply.",
       ...(activity.length > 0 ? { activity } : {}),
       ...(card ? { card } : {}),
+      ...(surfaces.length > 0 ? { surfaces } : {}),
       ...(proposal ? { proposal } : {}),
       ...(ask ? { ask } : {}),
     });
@@ -214,6 +220,7 @@ export function transcriptFromEvents(events: TrajectoryEvent[]): ChatMsg[] {
     card = undefined;
     proposal = undefined;
     ask = undefined;
+    surfaces = [];
   };
 
   for (const event of events) {
@@ -241,6 +248,13 @@ export function transcriptFromEvents(events: TrajectoryEvent[]): ChatMsg[] {
             capabilityId: textField(content, "capabilityId") ?? textField(content, "name") ?? "governed action",
             rationale: textField(content, "approvalRationale") ?? "This action needs your approval before it can run.",
           };
+        }
+        break;
+      }
+      case "surface": {
+        if (content?.surface) {
+          const parsed = ChatSurfaceSchema.safeParse(content.surface);
+          if (parsed.success) surfaces.push(parsed.data);
         }
         break;
       }
@@ -334,6 +348,11 @@ async function runTurn(text: string, attachments?: ChatAttachment[]) {
                 };
               });
             }
+            break;
+          case "surface":
+            updateActive((message) => {
+              message.surfaces = [...(message.surfaces ?? []), event.surface];
+            });
             break;
           case "step":
             patch({ step: { step: event.step, maxSteps: event.maxSteps } });

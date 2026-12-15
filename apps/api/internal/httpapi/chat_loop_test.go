@@ -289,6 +289,42 @@ func TestChatLoopFilesTicketThroughExecutor(t *testing.T) {
 	}
 }
 
+func TestChatLoopShowsSurfaceWithoutGovernedAction(t *testing.T) {
+	executor := &scriptedChatExecutor{}
+	provider := &scriptedChatProvider{turns: []chatTurn{
+		{toolCalls: []chatToolCall{{ID: "call-1", Name: "show_surface", Arguments: json.RawMessage(validChatSurfaceArguments())}}},
+		{message: "This is the cash brief."},
+	}}
+	deps, events := chatLoopTestDeps(provider, executor)
+	result, err := runChatSessionLoop(context.Background(), deps)
+	if err != nil {
+		t.Fatalf("runChatSessionLoop: %v", err)
+	}
+	if result.finalMessage != "This is the cash brief." {
+		t.Fatalf("finalMessage=%q", result.finalMessage)
+	}
+	if calls := executor.recorded(); len(calls) != 0 {
+		t.Fatalf("surface rendering executed capabilities: %+v", calls)
+	}
+	var roles []string
+	var surface chatSurface
+	for _, event := range *events {
+		roles = append(roles, event.role)
+		if event.role == "surface" {
+			surface, _ = event.content["surface"].(chatSurface)
+		}
+		if event.role == "tool_result" {
+			t.Fatalf("surface must not emit a governed tool_result: %+v", event)
+		}
+	}
+	if joined := strings.Join(roles, ","); joined != "step,tool_call,surface,step" {
+		t.Fatalf("events=%s", joined)
+	}
+	if surface.Title != "Cash _brief_" || len(surface.Messages) != 2 {
+		t.Fatalf("surface=%+v", surface)
+	}
+}
+
 func TestChatLoopTicketRefusalIsReported(t *testing.T) {
 	executor := &scriptedChatExecutor{results: []capability.Result{{OK: false, Error: "capability module is disabled"}}}
 	provider := &scriptedChatProvider{turns: []chatTurn{

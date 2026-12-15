@@ -184,7 +184,7 @@ const ReportCurrencyMetadataSchema = z.object({
   baseCurrency: currency,
   unsupportedCurrencies: z.array(currency),
 }).strict().refine((metadata) => {
-  const sorted = [...metadata.unsupportedCurrencies].sort();
+  const sorted = metadata.unsupportedCurrencies.toSorted();
   return metadata.unsupportedCurrencies.every((code) => code !== metadata.baseCurrency) &&
     new Set(metadata.unsupportedCurrencies).size === metadata.unsupportedCurrencies.length &&
     metadata.unsupportedCurrencies.every((code, index) => code === sorted[index]);

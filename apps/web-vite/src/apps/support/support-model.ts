@@ -252,7 +252,7 @@ export function sortConversations(
   const newest = (left: SupportConversation, right: SupportConversation) =>
     timestampOf(right.lastMessageAt ?? right.updatedAt ?? right.createdAt) -
     timestampOf(left.lastMessageAt ?? left.updatedAt ?? left.createdAt);
-  return [...conversations].sort((left, right) => {
+  return conversations.toSorted((left, right) => {
     if (sort === "priority") {
       const byPriority =
         priorityRank(left.priority) - priorityRank(right.priority);
@@ -280,13 +280,11 @@ export function systemMessageText(body: string): string {
 }
 
 export function escalationReason(messages: SupportMessage[]): string | null {
-  const escalation = [...messages]
-    .reverse()
-    .find(
-      (message) =>
-        message.senderType === "system" &&
-        message.body.trim().toLowerCase().startsWith("escalated by "),
-    );
+  const escalation = messages.findLast(
+    (message) =>
+      message.senderType === "system" &&
+      message.body.trim().toLowerCase().startsWith("escalated by "),
+  );
   if (!escalation) return null;
   const separator = escalation.body.indexOf(": ");
   if (separator === -1) return escalation.body.trim();
