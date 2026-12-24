@@ -173,7 +173,7 @@ Instead of waiting for a question, the agent identifies meaningful exceptions, i
 
 ## Product Judgment and Proactive Engineering
 
-Your responsibility is not merely to implement requested features. Help build the smallest, most dependable business operating system that delivers exceptional business outcomes through trustworthy AI.
+Your responsibility is not merely to implement requested features. Help build the most dependable business operating system that delivers exceptional business outcomes through trustworthy AI.
 
 ### Product principles
 
